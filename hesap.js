@@ -102,7 +102,7 @@ const cloud = (() => {
     $('h-icerde').hidden = !inside; $('h-form').hidden = inside;
     $('h-baslik').textContent = inside ? me.name : { ac: 'Hesap aç', gir: 'Giriş yap', sil: 'Hesabı sil' }[m];
     $('h-ad-kutu').hidden = m === 'sil'; $('h-tamam').textContent = { ac: 'Hesap aç ve kaydet', gir: 'Giriş yap', sil: 'Hesabımı ve kitaplarımı sil' }[m];
-    $('h-not').textContent = { ac: 'Şifreni unutursan geri getiremeyiz, bir yere not et. Kullanıcı adın ve kitapların Google Firebase üzerinde saklanır.', gir: books.length ? 'Bu tarayıcıdaki kitaplar da hesabına eklenir.' : '', sil: 'Bu işlem geri alınamaz. Onaylamak için şifreni yaz.' }[m];
+    $('h-not').textContent = { ac: 'Şifren en az 8 karakter olsun, içinde harf ve rakam bulunsun. Unutursan geri getiremeyiz, bir yere not et. Kullanıcı adın ve kitapların Google Firebase üzerinde saklanır.', gir: books.length ? 'Bu tarayıcıdaki kitaplar da hesabına eklenir.' : '', sil: 'Bu işlem geri alınamaz. Onaylamak için şifreni yaz.' }[m];
     $('h-degis').textContent = { ac: 'Zaten hesabım var', gir: 'Yeni hesap aç', sil: 'Vazgeç' }[m];
     $('h-sifre').autocomplete = m === 'ac' ? 'new-password' : 'current-password';
   }
@@ -111,11 +111,21 @@ const cloud = (() => {
   $('h-sil').onclick = () => { setMode('sil'); $('h-sifre').focus(); };
   $('h-goster').onclick = () => { const p = $('h-sifre'), on = p.type === 'password'; p.type = on ? 'text' : 'password'; $('h-goster').textContent = on ? 'gizle' : 'göster'; };
 
+  // Yeni şifre kuralları. Girişte uygulanmaz, eski şifreler çalışmaya devam eder.
+  function weak(p, name) {
+    const low = plainName(p);
+    if (p.length < 8) return 'Şifren en az 8 karakter olsun.';
+    if (!/\p{L}/u.test(p) || !/\d/.test(p)) return 'Şifrende en az bir harf ve bir rakam olsun.';
+    if (low.includes(name)) return 'Şifren kullanıcı adını içermesin.';
+    if (new Set(low).size < 5 || /^(sifre|parola|password|qwerty|qwertz|asdf|abcd?|kitap|kitaplik|kitapligim|besiktas|fenerbahce|galatasaray|trabzonspor|iloveyou|admin|deneme)\W*\d*\W*$|1234|abcdef/.test(low)) return 'Bu şifre çok kolay tahmin edilir, başka bir tane dene.';
+    return '';
+  }
   $('h-form').onsubmit = async e => {
     e.preventDefault();
     const name = mode === 'sil' ? me.name : plainName($('h-ad').value), password = $('h-sifre').value, ok = $('h-tamam');
     if (!/^[a-z0-9_]{3,20}$/.test(name)) { err.textContent = 'Kullanıcı adı 3-20 karakter olsun, harf ve rakam kullan.'; return $('h-ad').focus(); }
-    if (password.length < 8) { err.textContent = 'Şifren en az 8 karakter olsun.'; return $('h-sifre').focus(); }
+    const no = mode === 'ac' ? weak(password, name) : password ? '' : 'Şifreni yaz.';
+    if (no) { err.textContent = no; return $('h-sifre').focus(); }
     ok.disabled = true; err.textContent = '';
     try {
       const j = await auth(mode === 'ac' ? 'signUp' : 'signInWithPassword', { email: mail(name), password, returnSecureToken: true });
