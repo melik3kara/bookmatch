@@ -23,10 +23,12 @@ body::before{content:'';position:fixed;inset:0 0 auto;height:100vh;height:100lvh
 .bahce::before{background-image:url(img/bahce.webp)}
 .kahve::before{background-image:url(img/kahve.webp);background-position:100% 100%}
 body.kar::before{background-image:url(img/kar.webp);background-position:50% 100%}
+body.ari::before{background-image:url(img/ari.webp);background-position:50% 100%}
+.ari main{padding-bottom:30vh}
 /* Kedi rafın arkasında kalmasın: geniş ekranda sağında, dar ekranda altında yer açılır. */
 @media(min-width:1000px){.kahve main{--sol:max(20px,(100% - 1180px)/2);margin-left:var(--sol);width:min(1180px,100% - var(--sol) - max(19vw,30vh))}}
-@media(max-width:999px) and (orientation:portrait){:is(.kahve,.kar) main{padding-bottom:36vh}}
-.anilar .flora,:is(.bahce,.kahve,.kar) .flora,.duz .flora{display:none}
+@media(max-width:999px) and (orientation:portrait){:is(.kahve,.kar,.ari) main{padding-bottom:36vh}}
+.anilar .flora,.ari .flora,:is(.bahce,.kahve,.kar) .flora,.duz .flora{display:none}
 .duz::before{background:var(--wall)}
 .koyu .head,.koyu main,.koyu footer{--ink:#fff4e6;--line:#fff4e690;--rose:#ffd3c9;color:var(--ink)}
 option{color:#46323e;background:#fff}
@@ -71,7 +73,7 @@ main{flex:1;padding-bottom:16px}
 .row::after{content:'';position:absolute;inset:100% -8px auto;height:10px;background:url(img/raf.webp) center/auto 100%;border-radius:1px;box-shadow:0 7px 9px -4px #6b4f3a4d}
 .row::before{content:'';position:absolute;inset:calc(100% + 9px) 5% auto;height:calc(66px*var(--k));background:url(img/demir.svg) 0 0/auto 100% no-repeat,url(img/demir.svg) 100% 0/auto 100% no-repeat}
 .row>img{position:absolute;right:200px;bottom:-1px;height:calc(170px*var(--k));pointer-events:none}
-:is(.bahce,.kahve,.kar) .row::before{background-image:url(img/demir-siyah.svg),url(img/demir-siyah.svg)}
+:is(.bahce,.kahve,.kar,.ari) .row::before{background-image:url(img/demir-siyah.svg),url(img/demir-siyah.svg)}
 .book{border:0;border-radius:0;min-height:0;position:relative;padding:0;width:calc(var(--s) + 3px);height:var(--h);transition:width .38s cubic-bezier(.3,.7,.3,1)}
 .book:hover{color:inherit}
 .book.on{width:calc(var(--cw) + 34px);z-index:2}
@@ -200,6 +202,7 @@ fieldset label:focus-within{outline:1.5px solid var(--rose);border-radius:8px}
   .bahce::before{background-image:url(img/bahce-dar.webp)}
   .kahve::before{background-image:url(img/kahve-dar.webp)}
   body.kar::before{background-image:url(img/kar-dar.webp)}
+  body.ari::before{background-image:url(img/ari-dar.webp)}
   .flora img:nth-child(1){display:none}
   .flora img:nth-child(2){height:210px;right:-34px}
   .flora img:nth-child(3){height:200px;left:-40px}

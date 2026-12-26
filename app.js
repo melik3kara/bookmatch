@@ -7,6 +7,7 @@ const SOFT = ['#e6bfc3', '#c3d0bb', '#eedcb2', '#c0c9dc', '#ebcbb3', '#d2c4da', 
 const VIVID = ['#f2777f', '#5cba8c', '#ffcf3f', '#5f95ea', '#ff9a56', '#a87be0', '#3fbdc4', '#ff9cc0', '#b9d148'];
 const KAHVE = ['#e9d9b4', '#3f5b7d', '#d9a24f', '#8fa9bd', '#a8505c', '#f2e8d2', '#8c9a78', '#7a4a35', '#e3b7a0']; // çizgili yatak, fincan, kahve
 const KAR = ['#efe6d3', '#a83232', '#2f5a48', '#d9a441', '#8fa8b8', '#c9a877', '#6e2630', '#dfe6e8', '#7f9080']; // karlı sokağın evleri, çamlar, ışıklar
+const ARI = ['#f4c63d', '#3a3538', '#c9393f', '#7fb4d8', '#6f9f50', '#f3dfae', '#3f73b4', '#e39a2d', '#e8a7a0']; // arı, çilek, gökyüzü, yaprak, bal
 const FLOWERS = ['cicek1', 'cicek2', 'cicek4', 'cicek5', 'cicek6'];
 
 const NOTES = [
@@ -152,7 +153,7 @@ function render() {
   shelves.replaceChildren(...rows.map((r, i) => {
     const d = el('div', 'row'); d.append(...r);
     if (!list.length && !i) d.append(el('p', 'empty', 'Rafın boş. İlk kitabını ekle.'));
-    if (i === rows.length - 1 && (W < 620 ? r.length < 4 : r.length * 50 < W - 420) && !['kahve', 'kar'].includes(wallpaper)) { const l = el('img'); l.src = wallpaper === 'bahce' ? 'img/kedi.webp' : 'img/cicek6.webp'; l.alt = ''; d.append(l); }
+    if (i === rows.length - 1 && (W < 620 ? r.length < 4 : r.length * 50 < W - 420) && !['kahve', 'kar', 'ari'].includes(wallpaper)) { const l = el('img'); l.src = wallpaper === 'bahce' ? 'img/kedi.webp' : 'img/cicek6.webp'; l.alt = ''; d.append(l); }
     return d;
   }));
 }
@@ -490,6 +491,7 @@ const WALLS = [ // ilki açılışta gelen duvar
   { id: 'bahce', name: 'bahar bahçesi', img: 'bahce', books: VIVID },
   { id: 'kahve', name: 'kahveli kedi', img: 'kahve', books: KAHVE },
   { id: 'kar', name: 'karlı sokak', img: 'kar', books: KAR },
+  { id: 'ari', name: 'okuyan arı', img: 'ari', books: ARI },
   { id: 'krem', name: 'krem', img: 'duvar' },
   { id: 'anilar', name: 'fotoğraf ve dantel', img: 'anilar' },
 ];
