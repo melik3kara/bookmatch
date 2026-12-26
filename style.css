@@ -18,7 +18,15 @@ html{overflow-x:clip}
 body{margin:0;min-height:100vh;display:flex;flex-direction:column;position:relative;isolation:isolate;background:#f9f0e1;color:var(--ink);font:17px/1.5 'Alegreya Sans',Candara,sans-serif;overflow-x:clip}
 body::before{content:'';position:fixed;inset:0;z-index:-1;background:url(img/duvar.webp) center/cover}
 .anilar::before{background-image:url(img/anilar.webp)}
-.anilar .flora{display:none}
+.bahce::before{background-image:url(img/bahce.webp)}
+.anilar .flora,.bahce .flora,.fall{display:none}
+.bahce .fall{display:block;position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.fall img{position:absolute;filter:drop-shadow(3px 6px 5px #33452a66)}
+.fall img:nth-child(1){right:-24px;bottom:4%;width:190px;rotate:-24deg}
+.fall img:nth-child(2){left:-34px;bottom:15%;width:150px;rotate:58deg}
+.fall img:nth-child(3){right:25%;bottom:-8px;width:120px;rotate:104deg}
+.fall img:nth-child(4){left:27%;bottom:1%;width:104px;rotate:-70deg}
+.fall img:nth-child(5){right:-20px;top:250px;width:110px;rotate:14deg}
 h1,h2{font:400 46px/1.15 var(--script);margin:0;overflow-wrap:anywhere}
 h1{font-size:clamp(50px,7vw,84px);padding-right:.1em}
 p{margin:0}
@@ -45,6 +53,13 @@ header{display:flex;align-items:center;justify-content:space-between;gap:16px;pa
 .head{width:min(1180px,100% - 40px);margin-inline:auto;position:relative}
 .head>*{width:100%}
 .anilar .head,.anilar footer{background:#fbf4e8d9;box-shadow:0 0 0 14px #fbf4e8d9}
+.bahce h1,.bahce .years,.bahce .opts,.bahce .note,.bahce footer{background:#fff8ecf0;-webkit-mask:url(img/kapak-m.webp) 0/100% 100%;mask:url(img/kapak-m.webp) 0/100% 100%}
+.bahce h1{padding:8px 34px 10px 24px;margin-left:-20px}
+.bahce .years,.bahce .opts{padding:7px 16px;margin:0 -16px}
+.bahce .note{width:fit-content;padding:7px 20px;margin:12px -16px 0}
+.bahce #ekle{background:#fff8ecf0}
+.bahce footer{padding-inline:22px}
+.bahce .head{margin-bottom:26px}
 .anilar .head{margin-bottom:26px}
 
 /* raf */
@@ -53,6 +68,7 @@ main{flex:1;padding-bottom:16px}
 .row::after{content:'';position:absolute;inset:100% -8px auto;height:10px;background:url(img/raf.webp) center/auto 100%;border-radius:1px;box-shadow:0 7px 9px -4px #6b4f3a4d}
 .row::before{content:'';position:absolute;inset:calc(100% + 9px) 5% auto;height:calc(66px*var(--k));background:url(img/demir.svg) 0 0/auto 100% no-repeat,url(img/demir.svg) 100% 0/auto 100% no-repeat}
 .row>img{position:absolute;right:200px;bottom:-1px;height:calc(170px*var(--k));pointer-events:none}
+.bahce .row::before{background-image:url(img/demir-siyah.svg),url(img/demir-siyah.svg)}
 .book{border:0;border-radius:0;min-height:0;position:relative;padding:0;width:calc(var(--s) + 3px);height:var(--h);transition:width .38s cubic-bezier(.3,.7,.3,1)}
 .book:hover{color:inherit}
 .book.on{width:calc(var(--cw) + 34px);z-index:2}
@@ -60,12 +76,12 @@ main{flex:1;padding-bottom:16px}
   transform:perspective(900px) translateZ(calc(var(--near,0)*46px));transition:transform .38s cubic-bezier(.3,.7,.3,1)}
 .on .box{transform:perspective(900px) translate3d(9px,-4px,46px) rotateY(-76deg)}
 .spine,.face{position:absolute;top:0;height:100%;overflow:hidden}
-.spine{left:0;width:100%;writing-mode:vertical-rl;display:flex;align-items:center;gap:8px;padding:30px 0 12px;
+.spine{left:0;width:100%;writing-mode:vertical-rl;color:var(--i);display:flex;align-items:center;gap:8px;padding:30px 0 12px;
   background:var(--b) 0/100% 100%,var(--c);-webkit-mask:var(--m) 0/100% 100%;mask:var(--m) 0/100% 100%}
 .spine b{flex:1;font:italic 500 17px/1 Alegreya,Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;max-height:100%}
 .spine span{writing-mode:horizontal-tb;font-size:14px;line-height:1}
 .face{left:100%;width:var(--cw);transform-origin:0 0;transform:rotateY(90deg)}
-.cover{position:relative;display:block;width:100%;height:100%;overflow:hidden;background:var(--c);text-align:left;-webkit-mask:url(img/kapak-m.webp) 0/100% 100%;mask:url(img/kapak-m.webp) 0/100% 100%}
+.cover{position:relative;display:block;width:100%;height:100%;overflow:hidden;background:var(--c);color:var(--i);text-align:left;-webkit-mask:url(img/kapak-m.webp) 0/100% 100%;mask:url(img/kapak-m.webp) 0/100% 100%}
 .cover>img.photo{width:100%;height:100%;object-fit:cover;display:block}
 .cover::after{content:'';position:absolute;inset:0;background:url(img/kapak.webp) 0/100% 100%}
 .cover:has(.photo)::after{opacity:.5}
@@ -77,6 +93,8 @@ main{flex:1;padding-bottom:16px}
 footer{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:14px 0 28px;font-size:15px}
 footer p{flex:1 1 320px}
 
+.bahce footer{padding-block:24px 34px}
+
 /* açılan kitap */
 dialog{border:0;color:var(--ink);max-width:none;max-height:none}
 dialog::backdrop{background:#5b483fa6}
@@ -87,23 +105,33 @@ dialog::backdrop{background:#5b483fa6}
 .page{background:linear-gradient(90deg,#7a5a4438,#fff0 9%),#fdf6e8;box-shadow:0 18px 40px -16px #3b2a2288}
 .page.back,.page.left{background:linear-gradient(270deg,#7a5a4438,#fff0 9%),#fdf6e8}
 .left,.right{position:absolute;top:0;width:50%;height:100%}
-.right{left:50%;padding:58px 34px 26px 42px;overflow-y:auto;border-radius:1px 5px 5px 1px}
-.left{left:0;padding:58px 36px 30px;display:flex;flex-direction:column;justify-content:center;text-align:center;border-radius:5px 1px 1px 5px;animation:belir .01s 1.25s both}
+.right{left:50%;border-radius:1px 5px 5px 1px}
+.left{left:0;border-radius:5px 1px 1px 5px}
+.opening .left{animation:belir .01s 1.25s both}
+.page{padding:54px 36px 62px;overflow:hidden}
+.page:has(>#d-bilgi:only-child){display:flex;flex-direction:column;justify-content:center;text-align:center}
 @keyframes belir{from{visibility:hidden}}
-#d-bilgi{animation:solukla .7s 1.25s both}
+#d-bilgi{text-align:center}
+.opening #d-bilgi{animation:solukla .7s 1.25s both}
 @keyframes solukla{from{opacity:0}}
 .leaf{position:absolute;left:50%;top:0;width:50%;height:100%;transform-style:preserve-3d;transform-origin:0 0;pointer-events:none;animation:cevir 1.1s cubic-bezier(.45,0,.25,1) both}
 .leaf.two{animation-duration:.95s;animation-delay:.35s}
 @keyframes cevir{from{transform:rotateY(0)}to{transform:rotateY(-180deg)}}
 .leaf>*{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.leaf .back{transform:rotateY(180deg)}
+.leaf .back,.turn .back{transform:rotateY(180deg)}
+.spread:not(.opening) .leaf{display:none}
+.turn{position:absolute;left:50%;top:0;width:50%;height:100%;z-index:3;transform-style:preserve-3d;transform-origin:0 0;pointer-events:none}
+.turn>*{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.nav{position:absolute;bottom:9px;z-index:4;border:0;padding:0 14px}
+.next{right:14px}.prev{left:14px}
+.more{display:block;margin:24px auto 0}
 #d-ad{font-size:clamp(34px,4vw,50px)}
 .by{font:italic 400 21px/1.3 Alegreya,Georgia,serif;margin-top:8px}
 .meta{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;margin-top:16px}
 #d-puan{color:var(--rose);letter-spacing:3px}
 .acts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:30px}
-#d-dusunce{font:400 25px/34px Caveat,cursive;white-space:pre-wrap;overflow-wrap:anywhere;min-height:100%;background:repeating-linear-gradient(#0000 0 33px,#b9a08c40 33px 34px)}
-#d-dusunce span{opacity:0}
+.lines{font:400 25px/34px Caveat,cursive;white-space:pre-wrap;overflow-wrap:anywhere;background:repeating-linear-gradient(#0000 0 33px,#b9a08c40 33px 34px)}
+.lines span{opacity:0}
 
 /* form */
 #form-kutu{padding:34px;border-radius:4px;width:min(820px,100% - 28px);max-height:calc(100% - 28px);background:#fdf7ec;box-shadow:0 30px 70px -20px #3b2a2288}
@@ -119,6 +147,14 @@ fieldset label{margin:0;font:400 30px/44px sans-serif;width:44px;text-align:cent
 fieldset label.dolu{color:var(--rose)}
 fieldset input{position:absolute;opacity:0;width:1px}
 fieldset label:focus-within{outline:1.5px solid var(--rose);border-radius:8px}
+#renkler{align-items:center;gap:4px}
+#renkler legend{margin-bottom:4px}
+#tonlar{display:flex;flex-wrap:wrap;align-items:center;gap:4px;width:100%;margin-bottom:4px;font:var(--serif)}
+#tonlar span{margin-right:6px}
+#renkler label:not(.own){width:34px;height:34px;border-radius:50%;background:var(--c);border:3px solid #fdf7ec;box-shadow:0 0 0 1px #54404a40}
+#renkler label.dolu{box-shadow:0 0 0 2px var(--rose)}
+#renkler .own{width:auto;display:flex;align-items:center;gap:8px;font:var(--serif);color:inherit;height:40px;margin-left:6px}
+#renkler input[type=color]{position:static;opacity:1;width:40px;min-height:0;height:34px;border:1px solid var(--line);border-radius:6px;padding:2px;cursor:pointer}
 .drop.drop{margin:0;cursor:pointer;align-self:start}
 .drop input{position:absolute;opacity:0;width:1px;height:1px}
 .drop:focus-within,.drop.uzeri{outline:1.5px dashed var(--rose);outline-offset:8px}
@@ -130,6 +166,9 @@ fieldset label:focus-within{outline:1.5px solid var(--rose);border-radius:8px}
   .two-col{grid-template-columns:minmax(0,1fr);gap:18px}
   .drop{width:150px;margin-inline:auto!important}
   .anilar::before{background-image:url(img/anilar-dar.webp)}
+  .bahce::before{background-image:url(img/bahce-dar.webp)}
+  .fall img{scale:.6}
+  .fall img:nth-child(5){display:none}
   .flora img:nth-child(1){display:none}
   .flora img:nth-child(2){height:210px;right:-34px}
   .flora img:nth-child(3){height:200px;left:-40px}
@@ -138,13 +177,14 @@ fieldset label:focus-within{outline:1.5px solid var(--rose);border-radius:8px}
   /* dar ekranda tek sayfa: kapak sola devrilip kaybolur */
   #detay{--w:min(350px,100vw - 28px);width:var(--w);height:min(560px,86vh)}
   .spread{animation:none;perspective:1600px}
-  .right{left:0;width:100%;padding:44px 24px 22px 30px}
+  .right,.turn{left:0;width:100%}
+  .page{padding:44px 24px 60px 30px}
+  .turn>*{backface-visibility:visible;-webkit-backface-visibility:visible}.turn .back{display:none}
   .left{display:none}
   .leaf{left:0;width:100%;animation-name:devir}
   .leaf>*{backface-visibility:visible;-webkit-backface-visibility:visible}.leaf .back{display:none}
-  #d-bilgi{text-align:center;margin-bottom:20px}
+  #d-bilgi{margin-bottom:20px}
   .acts{margin-top:16px}
-  #d-dusunce{min-height:204px}
   @keyframes devir{70%{opacity:1}to{transform:rotateY(-115deg);opacity:0;visibility:hidden}}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01s!important;animation-delay:0s!important}}

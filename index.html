@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Kitaplığım</title>
-<meta name="claude:search" content="Türkçe, etkileşimli kişisel kitaplık. Okunan kitaplar kapak fotoğrafı, yazar, puan ve düşüncelerle ince ahşap raflara dizilir; fare yaklaşınca kitap öne gelir, tıklayınca sayfası açılıp düşünceler el yazısıyla belirir. Yıla göre süzülür, puana ya da tarihe göre sıralanır. Krem duvar ya da eski fotoğraf ve dantel arka planı. Personal bookshelf, reading log, book tracker.">
+<meta name="claude:search" content="Türkçe, etkileşimli kişisel kitaplık. Okunan kitaplar kapak fotoğrafı, yazar, puan ve düşüncelerle ince ahşap raflara dizilir; fare yaklaşınca kitap öne gelir, tıklayınca sayfası açılıp düşünceler el yazısıyla belirir. Yıla göre süzülür, puana ya da tarihe göre sıralanır. Krem, eski fotoğraf ve dantel ya da pastel boyalı bahar bahçesi arka planı; kapak rengi seçilebilir. Personal bookshelf, reading log, book tracker.">
 <meta name="description" content="Okuduğun kitapları kendi rafına diz.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f9f0e1">
@@ -15,6 +15,13 @@
   <img src="img/cicek4.webp" alt="">
   <img src="img/cicek2.webp" alt="">
   <img src="img/cicek1.webp" alt="">
+</div>
+<div class="fall" aria-hidden="true">
+  <img src="img/yaprak-sari.webp" alt="">
+  <img src="img/yaprak-kiremit.webp" alt="">
+  <img src="img/yaprak-gul.webp" alt="">
+  <img src="img/yaprak-sari.webp" alt="">
+  <img src="img/yaprak-kiremit.webp" alt="">
 </div>
 <div class="head">
 <header>
@@ -36,6 +43,7 @@
       <select id="duvar">
         <option value="krem">krem</option>
         <option value="anilar">fotoğraf ve dantel</option>
+        <option value="bahce">bahar bahçesi</option>
       </select>
     </label>
   </div>
@@ -52,7 +60,7 @@
 
 <dialog id="detay" aria-labelledby="d-ad">
   <div class="spread" id="acik">
-    <div class="page right" id="d-sag"><p id="d-dusunce"></p></div>
+    <div class="page right" id="d-sag"></div>
     <div class="leaf two" aria-hidden="true"><div class="page"></div><div class="page back"></div></div>
     <div class="leaf one" aria-hidden="true"><div id="d-kapak"></div><div class="page back"></div></div>
     <div class="page left" id="d-sol">
@@ -66,6 +74,9 @@
         </div>
       </div>
     </div>
+    <div class="turn" id="yaprak" aria-hidden="true" hidden><div class="page"></div><div class="page back"></div></div>
+    <button class="nav prev" id="geri" aria-label="Önceki sayfa">‹ geri</button>
+    <button class="nav next" id="ileri" aria-label="Sonraki sayfa">çevir ›</button>
     <button class="x" data-kapat aria-label="Kapat">×</button>
   </div>
 </dialog>
@@ -88,6 +99,10 @@
         <div><label for="ay">Okuduğun ay</label><select id="ay"></select></div>
         <div><label for="yil">Yıl</label><input id="yil" type="number" inputmode="numeric" min="1900" max="2100"></div>
       </div>
+      <fieldset id="renkler"><legend>Kenar ve kapak rengi</legend>
+        <div id="tonlar" hidden><span>Resimden</span></div>
+        <label class="own" for="renk">başka renk <input type="color" id="renk" value="#f2777f"></label>
+      </fieldset>
       <fieldset id="puan"><legend>Puanın</legend></fieldset>
       <label for="dusunce">Düşüncelerin</label>
       <textarea id="dusunce" rows="4" maxlength="5000"></textarea>

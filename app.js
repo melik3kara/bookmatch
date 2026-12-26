@@ -3,12 +3,12 @@
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
-const COLORS = ['#e6bfc3', '#c3d0bb', '#eedcb2', '#c0c9dc', '#ebcbb3', '#d2c4da', '#bdd3d2', '#eed3d3', '#dad8b8'];
+const SOFT = ['#e6bfc3', '#c3d0bb', '#eedcb2', '#c0c9dc', '#ebcbb3', '#d2c4da', '#bdd3d2', '#eed3d3', '#dad8b8'];
+const VIVID = ['#f2777f', '#5cba8c', '#ffcf3f', '#5f95ea', '#ff9a56', '#a87be0', '#3fbdc4', '#ff9cc0', '#b9d148'];
 const FLOWERS = ['cicek1', 'cicek2', 'cicek4', 'cicek5', 'cicek6'];
 
 const NOTES = [
-  'Kitaba dair düşüncelerin bu sayfaya, el yazısıyla yazılıyormuş gibi dökülür.\n\nAltını çizdiğin bir cümleyi, seni en çok şaşırtan yeri ya da kitabı kime önereceğini not edebilirsin.',
-  'Bu bir örnek sayfa. Kendi kitabını eklediğinde burada senin cümlelerin olacak.\n\nKısa da yazabilirsin, sayfalarca da.',
+  'Kitaba dair düşüncelerin bu sayfaya, el yazısıyla yazılıyormuş gibi dökülür. Bu bir örnek sayfa, kendi kitabını eklediğinde burada senin cümlelerin olacak.\n\nAltını çizdiğin bir cümleyi, seni en çok şaşırtan yeri ya da kitabı kime önereceğini not edebilirsin. Nerede okuduğunu, o gün havanın nasıl olduğunu, kitabı sana kimin verdiğini de yazabilirsin.\n\nUzun yazarsan düşüncelerin sayfalara bölünür. Sağ alttaki “çevir” yazısına ya da sayfanın kendisine dokun, yaprak dönsün.\n\nSol sayfaya dokununca geri dönersin. Klavyedeki sağ ve sol oklar da sayfayı çevirir, telefonda ise parmağınla kaydırman yeterli.\n\nİstersen her okuyuşunda yeni bir paragraf ekle. Yıllar sonra aynı kitaba dönünce, o zamanki hâlinle karşılaşmak güzel olabilir.',
 ];
 
 // Kitap: { id, title, author, year, month (0 = belirsiz), rating (0-5), notes, cover (data URL), color, added }
@@ -51,13 +51,16 @@ async function remove(id) {
 }
 
 /* ---------- görünüm ---------- */
+let wallpaper = 'krem';
 const hash = s => [...s].reduce((h, c) => (h * 31 + c.codePointAt(0)) >>> 0, 7);
-const colorOf = b => b.color || COLORS[(b.sample ? -b.added : hash(b.title)) % COLORS.length];
+const colorOf = b => b.color || (wallpaper === 'bahce' ? VIVID : SOFT)[(b.sample ? -b.added : hash(b.title)) % 9];
+// Koyu bir kapak rengi seçilirse yazı açık olsun.
+const inkOf = c => /^#/.test(c) && [.299, .587, .114].reduce((s, w, i) => s + w * parseInt(c.slice(1 + i * 2, 3 + i * 2), 16), 0) < 118 ? '#fff8ec' : '#46323e';
 const when = b => b.year ? (b.month ? MONTHS[b.month - 1] + ' ' : '') + b.year : '';
 
 function cover(b, size) {
   const c = el('span', 'cover');
-  c.style.setProperty('--c', colorOf(b));
+  c.style.setProperty('--c', colorOf(b)); c.style.setProperty('--i', inkOf(colorOf(b)));
   if (b.cover) {
     const p = el('img', 'photo'); p.src = b.cover; p.alt = ''; c.append(p);
   } else {
@@ -101,7 +104,7 @@ function render() {
     if (used + s + 3 > W - 28 - 140 * k) { rows.push([]); used = 0; }
     used += s + 3;
     const e = el('button', 'book'), box = el('span', 'box'), sp = el('span', 'spine'), f = el('span', 'face');
-    e.style.cssText = `--s:${s}px;--h:${H}px;--cw:${cw}px`; e.style.setProperty('--c', colorOf(b));
+    e.style.cssText = `--s:${s}px;--h:${H}px;--cw:${cw}px`; e.style.setProperty('--c', colorOf(b)); e.style.setProperty('--i', inkOf(colorOf(b)));
     e.style.setProperty('--b', `url(img/sirt${h % 3 + 1}.webp)`); e.style.setProperty('--m', `url(img/sirt-m${h % 3 + 1}.webp)`);
     e.setAttribute('aria-label', [b.title, b.author, when(b), b.rating ? b.rating + ' yıldız' : ''].filter(Boolean).join(', '));
     sp.append(el('b', '', b.title)); if (b.rating) sp.append(el('span', '', b.rating + '★'));
@@ -118,7 +121,7 @@ function render() {
   shelves.replaceChildren(...rows.map((r, i) => {
     const d = el('div', 'row'); d.append(...r);
     if (!list.length && !i) d.append(el('p', 'empty', 'Rafın boş. İlk kitabını ekle.'));
-    if (i === rows.length - 1 && r.length * 50 < W - 420) { const l = el('img'); l.src = 'img/cicek6.webp'; l.alt = ''; d.append(l); }
+    if (i === rows.length - 1 && r.length * 50 < W - 420) { const l = el('img'); l.src = wallpaper === 'bahce' ? 'img/kedi.webp' : 'img/cicek6.webp'; l.alt = ''; d.append(l); }
     return d;
   }));
 }
@@ -159,40 +162,145 @@ shelves.addEventListener('keydown', ev => {
 let current = null;
 function openDetail(b) {
   current = b;
-  const narrow = innerWidth <= 700;
-  (narrow ? $('d-sag') : $('d-sol')).prepend($('d-bilgi')); // dar ekranda tek sayfa
+  left.append(info);
   $('d-ad').textContent = b.title; $('d-yazar').textContent = b.author;
   $('d-puan').textContent = b.rating ? '★'.repeat(b.rating) + '☆'.repeat(5 - b.rating) : '';
   $('d-tarih').textContent = when(b);
   $('d-islem').hidden = !!b.sample;
   $('sil').textContent = 'Raftan kaldır';
+  $('acik').classList.add('opening');
   $('detay').showModal();
   $('d-kapak').replaceChildren(cover(b, $('d-kapak').offsetWidth));
-  $('d-sag').scrollTop = 0;
-  write(b.notes || 'Henüz bir düşünce yazmadın.', narrow ? 900 : 1300);
+  layout(b);
 }
 
-// Sayfa açıldıktan sonra metin harf harf belirir; sayfaya dokununca hemen tamamlanır.
-let pen = 0;
-function write(text, wait) {
-  cancelAnimationFrame(pen);
-  const seen = document.createTextNode(''), rest = el('span', '', text), p = $('d-dusunce');
-  p.replaceChildren(seen, rest);
-  const finish = () => { cancelAnimationFrame(pen); seen.data = text; rest.textContent = ''; };
-  $('d-sag').onclick = finish;
-  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return finish();
-  const letters = [...text], speed = Math.min(42, 9000 / letters.length); let start = 0;
-  const step = now => {
-    start ||= now + wait;
-    const n = Math.max(0, Math.floor((now - start) / speed));
-    if (n >= letters.length) return finish();
-    seen.data = letters.slice(0, n).join(''); rest.textContent = letters.slice(n).join('');
-    pen = requestAnimationFrame(step);
-  };
-  pen = requestAnimationFrame(step);
+/* Açık kitap: düşünceler sayfalara bölünür, yaprak çevrilir, yeni sayfa harf harf yazılır. */
+const PAD = 116, LINE = 34, calm = matchMedia('(prefers-reduced-motion:reduce)');
+let pages = [], at = 0, single = false, turning = false, pen = 0, writing = null;
+const left = $('d-sol'), right = $('d-sag'), leaf = $('yaprak');
+
+function paper(lines, text = '') {
+  const p = el('p', 'lines', text); p.style.height = lines * LINE + 'px'; return p;
 }
-$('detay').addEventListener('close', () => cancelAnimationFrame(pen));
-$('duzenle').onclick = () => { $('detay').close(); openForm(current); };
+// Verilen satır sayısına sığan kadar metni ayırır, sözcüğü bölmez.
+function split(text, lines) {
+  const p = paper(lines); right.append(p);
+  const fits = n => { p.textContent = text.slice(0, n); return p.scrollHeight <= lines * LINE + 2; };
+  let lo = 0, hi = text.length;
+  if (fits(hi)) lo = hi; else while (hi - lo > 1) { const m = (lo + hi) >> 1; if (fits(m)) lo = m; else hi = m; }
+  p.remove();
+  if (lo < text.length) { const s = text.slice(0, lo + 1).search(/\s\S*$/); if (s > 0) lo = s; }
+  return [text.slice(0, lo), text.slice(lo).trimStart()];
+}
+function layout(b) {
+  stopPen(); leaf.hidden = true; turning = false; at = 0;
+  single = innerWidth <= 700;
+  left.replaceChildren(); right.replaceChildren(info);
+  const room = right.clientHeight - (single ? 104 : PAD), full = Math.floor(room / LINE);
+  const first = single ? Math.max(3, Math.floor((room - info.offsetHeight - 20) / LINE)) : full;
+  right.replaceChildren();
+  let rest = b.notes || 'Henüz bir düşünce yazmadın.', part;
+  pages = single ? [] : [{ info: true }];
+  do {
+    const lines = single && !pages.length ? first : full;
+    [part, rest] = split(rest, lines);
+    pages.push({ info: single && !pages.length, text: part, lines });
+  } while (rest);
+  // Kendi kitaplarında sonda her zaman yazmaya devam edilecek boş bir sayfa durur.
+  if (!b.sample) { if (!single && pages.length % 2) pages.push({ text: '', lines: full }); pages.push({ text: '', lines: full - 2, more: true }); }
+  fill(left, right); nav();
+  if (!single) writeAll([right], 1300); else writeAll([right], 900);
+}
+const info = $('d-bilgi');
+const step = () => single ? 1 : 2;
+function make(page, copy) {
+  const out = [];
+  if (!page) return [paper(Math.floor((right.clientHeight - PAD) / LINE))];
+  if (page.info) out.push(copy ? info.cloneNode(true) : info);
+  if (page.lines) { const p = paper(page.lines, page.seen ? page.text : ''); p.page = page; out.push(p); }
+  if (page.more) { const m = el('button', 'more', 'Yazmaya devam et'); m.onclick = edit; out.push(m); }
+  return out;
+}
+function fill(l, r) {
+  if (single) { r?.replaceChildren(...make(pages[at])); return; }
+  l?.replaceChildren(...make(pages[at])); r?.replaceChildren(...make(pages[at + 1]));
+}
+function nav() { $('geri').hidden = at === 0; $('ileri').hidden = at + step() >= pages.length; }
+
+function stopPen() { cancelAnimationFrame(pen); writing = null; }
+function finishPen() {
+  writing?.forEach(p => { p.textContent = p.page.text; p.page.seen = true; });
+  stopPen();
+}
+function writeAll(where, wait = 0) {
+  const list = where.flatMap(w => [...w.querySelectorAll('.lines')]).filter(p => p.page && !p.page.seen);
+  if (!list.length) return;
+  writing = list;
+  if (calm.matches) return finishPen();
+  const jobs = list.map(p => {
+    const seen = document.createTextNode(''), rest = el('span', '', p.page.text);
+    p.replaceChildren(seen, rest); return { seen, rest, letters: [...p.page.text] };
+  });
+  const total = jobs.reduce((n, j) => n + j.letters.length, 0), speed = Math.min(42, 9000 / total); let start = 0;
+  const tick = now => {
+    start ||= now + wait;
+    let n = Math.max(0, Math.floor((now - start) / speed));
+    if (n >= total) return finishPen();
+    for (const j of jobs) {
+      const k = Math.min(n, j.letters.length); n -= k;
+      j.seen.data = j.letters.slice(0, k).join(''); j.rest.textContent = j.letters.slice(k).join('');
+    }
+    pen = requestAnimationFrame(tick);
+  };
+  pen = requestAnimationFrame(tick);
+}
+
+async function turn(dir) {
+  const next = at + dir * step();
+  if (turning || next < 0 || next >= pages.length) return;
+  finishPen(); turning = true;
+  $('acik').classList.remove('opening');
+  const [front, back] = leaf.children, copy = e => [...e.childNodes].map(n => n.cloneNode(true));
+  const from = single ? -115 : -180;
+  if (dir > 0) front.replaceChildren(...copy(right)); else if (!single) back.replaceChildren(...copy(left));
+  at = next;
+  if (dir > 0) {
+    if (!single) back.replaceChildren(...make(pages[at], true));
+    fill(null, right);
+  } else {
+    front.replaceChildren(...make(pages[single ? at : at + 1], true));
+    if (!single) left.replaceChildren(...make(pages[at]));
+  }
+  leaf.hidden = false;
+  // Saydamlık yalnızca dar ekranda: geniş ekranda 3B katmanı düzleştirip sayfanın arkasını gizler.
+  const flat = { transform: 'rotateY(0deg)', ...(single && { opacity: 1 }) }, over = { transform: `rotateY(${from}deg)`, ...(single && { opacity: 0 }) };
+  const a = leaf.animate(dir > 0 ? [flat, over] : [over, flat], { duration: calm.matches ? 1 : 850, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'both' });
+  await a.finished.catch(() => {});
+  if (!turning) return; // bu sırada kitap kapandı
+  if (dir > 0) fill(left, null); else fill(null, right);
+  if (single && dir > 0) fill(null, right);
+  leaf.hidden = true; a.cancel(); turning = false; nav();
+  writeAll(single ? [right] : [left, right]);
+}
+$('ileri').onclick = () => turn(1);
+$('geri').onclick = () => turn(-1);
+for (const [page, dir] of [[left, -1], [right, 1]]) page.onclick = e => {
+  if (e.target.closest('button') || getSelection().toString()) return;
+  if (writing) finishPen(); else turn(dir);
+};
+$('detay').addEventListener('keydown', e => {
+  const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+  if (d) { e.preventDefault(); turn(d); }
+});
+let touch = null;
+$('acik').addEventListener('touchstart', e => { touch = e.touches[0]; }, { passive: true });
+$('acik').addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - touch.clientX, dy = e.changedTouches[0].clientY - touch.clientY;
+  if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) turn(dx < 0 ? 1 : -1);
+});
+$('detay').addEventListener('close', () => { stopPen(); turning = false; leaf.hidden = true; });
+function edit() { $('detay').close(); openForm(current); }
+$('duzenle').onclick = edit;
 $('sil').onclick = async () => {
   if ($('sil').textContent !== 'Emin misin? Kaldır') return $('sil').textContent = 'Emin misin? Kaldır';
   await remove(current.id); $('detay').close(); render();
@@ -215,7 +323,23 @@ function stars(n) {
   rating = n;
   $('puan').querySelectorAll('label').forEach((l, i) => { l.classList.toggle('dolu', i < n); l.firstElementChild.checked = i + 1 === n; });
 }
+function swatch(c, name) {
+  const l = el('label'), r = el('input');
+  l.style.setProperty('--c', c); r.type = 'radio'; r.name = 'renk'; r.value = c; r.setAttribute('aria-label', name + ' ' + c);
+  r.onchange = () => pick(c);
+  l.append(r); return l;
+}
+$('renk').parentElement.before(...[...VIVID, ...SOFT].map(c => swatch(c, 'Renk')));
+// Kapak resminin kendi tonlarından öneriler.
+function suggest(list = []) {
+  $('tonlar').hidden = !list.length;
+  $('tonlar').replaceChildren($('tonlar').firstElementChild, ...list.map(c => swatch(c, 'Resimdeki ton')));
+}
+function pick(c) { draft.color = c; preview(); }
+$('renk').oninput = e => pick(e.target.value);
 function preview() {
+  $('renkler').querySelectorAll('label:not(.own)').forEach(l => { const r = l.firstElementChild; r.checked = r.value === draft.color; l.classList.toggle('dolu', r.checked); });
+  if (/^#/.test(draft.color)) $('renk').value = draft.color;
   $('f-kapak').replaceChildren(cover({ ...draft, title: $('ad').value || 'Kitabın adı', author: $('yazar').value }, innerWidth < 641 ? 150 : 260));
   $('f-ipucu').textContent = draft.cover ? 'Kapağı değiştir' : 'Kapak fotoğrafı seç ya da buraya sürükle';
 }
@@ -226,13 +350,41 @@ function openForm(b) {
   $('ad').value = b?.title ?? ''; $('yazar').value = b?.author ?? ''; $('dusunce').value = b?.notes ?? '';
   $('ay').value = b ? b.month : now.getMonth() + 1; $('yil').value = b ? b.year || '' : now.getFullYear();
   $('kapak').value = ''; $('hata').textContent = '';
-  stars(b?.rating ?? 0); preview();
+  stars(b?.rating ?? 0); suggest(); preview();
+  if (draft.cover) {
+    const im = new Image(), mine = draft; im.src = draft.cover;
+    im.decode().then(() => { if (mine === draft) { suggest(tones(im)); preview(); } }, () => {});
+  }
   $('form-kutu').showModal(); $('ad').focus();
 }
 $('ekle').onclick = () => openForm();
 $('ad').oninput = $('yazar').oninput = preview;
 
-// Fotoğrafı küçült, sırt rengini kapaktan al.
+// Resmin baskın tonları: küçük bir kopya üzerinde k-ortalama, en belirgin renk başta.
+function tones(source) {
+  const t = el('canvas'); t.width = t.height = 48;
+  const u = t.getContext('2d', { willReadFrequently: true }); u.drawImage(source, 0, 0, 48, 48);
+  const d = u.getImageData(0, 0, 48, 48).data, px = [];
+  for (let i = 0; i < d.length; i += 4) px.push([d[i], d[i + 1], d[i + 2]]);
+  const dist = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
+  const mids = [px[0]]; // birbirinden en uzak renklerle başla
+  while (mids.length < 8) mids.push(px.reduce((best, p) => { const m = Math.min(...mids.map(c => dist(p, c))); return m > best[1] ? [p, m] : best; }, [px[0], -1])[0]);
+  let groups;
+  for (let n = 0; n < 6; n++) {
+    groups = mids.map(() => [0, 0, 0, 0]);
+    for (const p of px) {
+      let k = 0; mids.forEach((c, i) => { if (dist(p, c) < dist(p, mids[k])) k = i; });
+      const g = groups[k]; g[0] += p[0]; g[1] += p[1]; g[2] += p[2]; g[3]++;
+    }
+    groups.forEach((g, i) => { if (g[3]) mids[i] = [g[0] / g[3], g[1] / g[3], g[2] / g[3]]; });
+  }
+  const weight = i => groups[i][3] * (25 + Math.max(...mids[i]) - Math.min(...mids[i]));
+  const out = [];
+  for (const i of mids.map((_, i) => i).sort((a, b) => weight(b) - weight(a)))
+    if (groups[i][3] > 12 && out.every(c => dist(c, mids[i]) > 900)) out.push(mids[i]);
+  return out.slice(0, 7).map(c => '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join(''));
+}
+// Fotoğrafı küçült, kenar rengini ve önerileri kapaktan al.
 async function readCover(file) {
   const url = URL.createObjectURL(file);
   try {
@@ -240,17 +392,8 @@ async function readCover(file) {
     const q = Math.min(1, 640 / Math.max(im.naturalWidth, im.naturalHeight)), c = el('canvas');
     c.width = Math.max(1, Math.round(im.naturalWidth * q)); c.height = Math.max(1, Math.round(im.naturalHeight * q));
     const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
-    const t = el('canvas'); t.width = t.height = 16;
-    const u = t.getContext('2d'); u.drawImage(c, 0, 0, 16, 16);
-    const p = u.getImageData(0, 0, 16, 16).data; let R = 0, G = 0, B = 0, S = 0;
-    for (let i = 0; i < p.length; i += 4) {
-      const w = Math.max(p[i], p[i + 1], p[i + 2]) - Math.min(p[i], p[i + 1], p[i + 2]) + 1;
-      R += p[i] * w; G += p[i + 1] * w; B += p[i + 2] * w; S += w;
-    }
-    [R, G, B] = [R / S, G / S, B / S];
-    const max = Math.max(R, G, B), d = max - Math.min(R, G, B);
-    const hue = !d ? 0 : max === R ? ((G - B) / d + 6) % 6 : max === G ? (B - R) / d + 2 : (R - G) / d + 4;
-    return { cover: c.toDataURL('image/jpeg', .84), color: `hsl(${Math.round(hue * 60)} ${d < 14 ? 12 : 38}% 82%)` };
+    const list = tones(c);
+    return { cover: c.toDataURL('image/jpeg', .84), color: list[0], list };
   } finally { URL.revokeObjectURL(url); }
 }
 let coverJob = null;
@@ -258,7 +401,7 @@ function takeCover(file) {
   if (!file) return;
   const mine = draft;
   $('hata').textContent = '';
-  coverJob = readCover(file).then(r => { Object.assign(mine, r); if (mine === draft) preview(); },
+  coverJob = readCover(file).then(({ list, ...r }) => { Object.assign(mine, r); if (mine === draft) { suggest(list); preview(); } },
     () => { $('hata').textContent = 'Bu dosya açılamadı. JPG ya da PNG bir fotoğraf dene.'; });
 }
 $('kapak').onchange = e => takeCover(e.target.files[0]);
@@ -294,7 +437,7 @@ $('yedek').onchange = async e => {
       id: str(b.id, 80), title: str(b.title, 150), author: str(b.author, 100), notes: str(b.notes, 5000),
       year: int(b.year, 1900, 2100), month: int(b.month, 1, 12), rating: int(b.rating, 1, 5), added: Number(b.added) || 0,
       ...(/^data:image\/(jpeg|png|webp);base64,/.test(b.cover) && { cover: b.cover }),
-      ...(/^hsl\(\d+ \d+% \d+%\)$/.test(b.color) && { color: b.color }),
+      ...(/^(hsl\(\d+ \d+% \d+%\)|#[\da-f]{6})$/.test(b.color) && { color: b.color }),
     }));
     if (!list.length) throw 0;
     await save(list); render(); msg = `${list.length} kitap yedekten yüklendi.`;
@@ -304,9 +447,12 @@ $('yedek').onchange = async e => {
 
 /* ---------- başlangıç ---------- */
 $('sirala').onchange = render;
-function wall(v) { document.body.classList.toggle('anilar', v === 'anilar'); $('duvar').value = v; }
-$('duvar').onchange = e => { wall(e.target.value); try { localStorage.kitaplikDuvar = e.target.value; } catch {} };
-try { wall(localStorage.kitaplikDuvar === 'anilar' ? 'anilar' : 'krem'); } catch {}
+function wall(v) {
+  wallpaper = ['anilar', 'bahce'].includes(v) ? v : 'krem';
+  document.body.className = wallpaper; $('duvar').value = wallpaper;
+}
+$('duvar').onchange = e => { wall(e.target.value); render(); try { localStorage.kitaplikDuvar = wallpaper; } catch {} };
+try { wall(localStorage.kitaplikDuvar); } catch {}
 let width = 0;
 const resize = new ResizeObserver(() => { if (shelves.clientWidth !== width) { width = shelves.clientWidth; render(); } });
 (async () => {
