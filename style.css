@@ -13,10 +13,12 @@
 
 :root{color-scheme:light;--ink:#54404a;--rose:#a3596a;--line:#54404a80;--serif:italic 400 18px/1.3 Alegreya,Georgia,serif;--script:'Great Vibes',cursive}
 *{box-sizing:border-box;min-width:0}
-html{overflow-x:clip}
+html{overflow-x:clip;-webkit-tap-highlight-color:#0000;-webkit-text-size-adjust:100%}
+html:has(dialog:modal){overflow:hidden}
+button,label,select{touch-action:manipulation}
 [hidden]{display:none!important}
-body{margin:0;min-height:100vh;display:flex;flex-direction:column;position:relative;isolation:isolate;background:#f9f0e1;color:var(--ink);font:17px/1.5 'Alegreya Sans',Candara,sans-serif;overflow-x:clip}
-body::before{content:'';position:fixed;inset:0;z-index:-1;background:url(img/duvar.webp) center/cover}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;position:relative;isolation:isolate;background:#f9f0e1;color:var(--ink);font:17px/1.5 'Alegreya Sans',Candara,sans-serif;overflow-x:clip}
+body::before{content:'';position:fixed;inset:0 0 auto;height:100vh;height:100lvh;z-index:-1;background:url(img/duvar.webp) center/cover}
 .anilar::before{background-image:url(img/anilar.webp)}
 .bahce::before{background-image:url(img/bahce.webp)}
 .anilar .flora,.bahce .flora,.duz .flora{display:none}
@@ -174,23 +176,43 @@ fieldset label:focus-within{outline:1.5px solid var(--rose);border-radius:8px}
 #hata{color:#96304a;margin:10px 0}
 
 @media(max-width:700px){
-  #panel{inset:auto 0 0;width:100%;max-height:58vh;padding:20px;border-radius:14px 14px 0 0}
+  #panel{inset:auto 0 0;width:100%;max-height:58vh;max-height:56dvh;padding:20px;border-radius:14px 14px 0 0}
   .walls{grid-template-columns:repeat(3,1fr);gap:8px}
   .thumb{height:78px;padding-inline:9px}.thumb i{width:8px}
   .plain{grid-template-columns:repeat(8,1fr)}
-  #panel .acts{position:sticky;bottom:-20px;background:#fdf7ec;padding:10px 0;margin-bottom:-20px}
+  #panel .acts{position:sticky;bottom:-20px;background:#fdf7ec;padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin-bottom:-20px}
   #form-kutu{padding:26px 20px}
   .two-col{grid-template-columns:minmax(0,1fr);gap:18px}
-  .drop{width:150px;margin-inline:auto!important}
+  .drop{width:118px;margin-inline:auto!important}
   .anilar::before{background-image:url(img/anilar-dar.webp)}
   .bahce::before{background-image:url(img/bahce-dar.webp)}
   .flora img:nth-child(1){display:none}
   .flora img:nth-child(2){height:210px;right:-34px}
   .flora img:nth-child(3){height:200px;left:-40px}
-  .row{padding-inline:4px}
-  .row>img{right:70px}
+  .head,main,footer{width:calc(100% - 28px)}
+  header{padding:14px 0 10px;gap:10px}
+  h1{font-size:46px}
+  .bar{gap:8px}
+  .years,.opts{max-width:calc(100% + 32px)}
+  .opts{flex-wrap:nowrap;justify-content:space-between;gap:10px}
+  .opts button{padding:0 14px}
+  .years button{padding:0 13px}
+  .bahce h1{padding:4px 22px 6px 14px;margin-left:-10px}
+  .bahce .years,.bahce .opts{padding:4px 10px;margin:0 -10px;max-width:calc(100% + 20px)}
+  .note,.bahce .note{font-size:15px;line-height:1.35;margin-top:8px}
+  .bahce .note{padding:7px 14px;margin-inline:-10px}
+  .bahce .head{margin-bottom:18px}
+  .anilar .head,.anilar footer{box-shadow:0 0 0 14px #fbf4e8d9}
+  .row{padding-inline:4px;height:calc(256px*var(--k));margin-bottom:calc(66px*var(--k))}
+  .book.on{width:calc(var(--s) + 3px);z-index:3}
+  .on .box{transform:perspective(900px) translate3d(calc(9px + var(--shift,0px)),-4px,46px) rotateY(-76deg)}
+  footer button{flex:1;padding:0 8px;white-space:nowrap}
+  footer p{flex-basis:100%}
+  #form-kutu{width:100%;max-height:92dvh;margin:auto 0 0;border-radius:14px 14px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+  #form>div>button{width:100%}
+  .row>img{right:26px}
   /* dar ekranda tek sayfa: kapak sola devrilip kaybolur */
-  #detay{--w:min(350px,100vw - 28px);width:var(--w);height:min(560px,86vh)}
+  #detay{--w:min(350px,100vw - 28px);width:var(--w);height:min(620px,84vh);height:min(620px,84dvh)}
   .spread{animation:none;perspective:1600px}
   .right,.turn{left:0;width:100%}
   .page{padding:44px 24px 60px 30px}
@@ -201,5 +223,10 @@ fieldset label:focus-within{outline:1.5px solid var(--rose);border-radius:8px}
   #d-bilgi{margin-bottom:20px}
   .acts{margin-top:16px}
   @keyframes devir{70%{opacity:1}to{transform:rotateY(-115deg);opacity:0;visibility:hidden}}
+}
+@media(max-height:480px) and (min-width:701px){ /* yan tutulan telefon */
+  #detay{--w:min(46vw,68vh)}
+  .page{padding:26px 26px 46px}
+  #d-ad{font-size:32px}.acts{margin-top:10px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01s!important;animation-delay:0s!important}}

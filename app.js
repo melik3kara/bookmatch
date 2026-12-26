@@ -94,15 +94,16 @@ function render() {
   }));
   const list = all.filter(b => year === 'hepsi' || b.year === year).sort(SORT[$('sirala').value]);
   $('not').textContent = !db ? 'Bu tarayıcı kayda izin vermiyor. Eklediklerin sayfayı kapatınca silinir.'
-    : demo ? 'Bunlar örnek kitaplar. İlk kitabını ekleyince raf senin olur.' : `${list.length} kitap`;
+    : demo ? 'Bunlar örnek kitaplar. İlk kitabını ekleyince raf senin olur.' + (matchMedia('(hover:none)').matches ? ' Kitaba dokun öne gelsin, bir daha dokun açılsın.' : '') : `${list.length} kitap`;
 
   // Raflara böl: her rafta öne gelen bir kitabın açılacağı kadar boşluk kalsın.
-  const W = shelves.clientWidth, k = W < 620 ? .8 : W < 1000 ? 1 : 1.15;
+  // Dar ekranda boşluk bırakılmaz, açılan kitap komşularının önüne çıkar.
+  const W = shelves.clientWidth, k = W < 620 ? .86 : W < 1000 ? 1 : 1.15;
   shelves.style.setProperty('--k', k);
   const rows = [[]]; let used = 0;
   shown = list.map(b => {
     const h = hash(b.title), H = Math.round((200 + h % 6 * 8) * k), s = Math.round((36 + (h >>> 4) % 5 * 5) * k), cw = Math.round(H * .66);
-    if (used + s + 3 > W - 28 - 140 * k) { rows.push([]); used = 0; }
+    if (used + s + 3 > (W < 620 ? W - 8 : W - 28 - 140 * k)) { rows.push([]); used = 0; }
     used += s + 3;
     const e = el('button', 'book'), box = el('span', 'box'), sp = el('span', 'spine'), f = el('span', 'face');
     e.style.cssText = `--s:${s}px;--h:${H}px;--cw:${cw}px`; e.style.setProperty('--c', colorOf(b)); e.style.setProperty('--i', inkOf(colorOf(b)));
@@ -122,7 +123,7 @@ function render() {
   shelves.replaceChildren(...rows.map((r, i) => {
     const d = el('div', 'row'); d.append(...r);
     if (!list.length && !i) d.append(el('p', 'empty', 'Rafın boş. İlk kitabını ekle.'));
-    if (i === rows.length - 1 && r.length * 50 < W - 420) { const l = el('img'); l.src = wallpaper === 'bahce' ? 'img/kedi.webp' : 'img/cicek6.webp'; l.alt = ''; d.append(l); }
+    if (i === rows.length - 1 && (W < 620 ? r.length < 4 : r.length * 50 < W - 420)) { const l = el('img'); l.src = wallpaper === 'bahce' ? 'img/kedi.webp' : 'img/cicek6.webp'; l.alt = ''; d.append(l); }
     return d;
   }));
 }
@@ -131,6 +132,10 @@ function activate(e) {
   if (active === e) return;
   active?.classList.remove('on');
   active = e;
+  if (e && shelves.clientWidth < 620) { // sağ kenardaki kitap ekrandan taşmasın
+    const over = e.offsetLeft + parseInt(e.style.getPropertyValue('--cw')) + 34 - shelves.clientWidth;
+    e.style.setProperty('--shift', -Math.max(0, over) + 'px');
+  }
   e?.classList.add('on');
 }
 
@@ -176,10 +181,11 @@ function openDetail(b) {
 }
 
 /* Açık kitap: düşünceler sayfalara bölünür, yaprak çevrilir, yeni sayfa harf harf yazılır. */
-const PAD = 116, LINE = 34, calm = matchMedia('(prefers-reduced-motion:reduce)');
+const LINE = 34, calm = matchMedia('(prefers-reduced-motion:reduce)');
 let pages = [], at = 0, single = false, turning = false, pen = 0, writing = null;
 const left = $('d-sol'), right = $('d-sag'), leaf = $('yaprak');
 
+const inner = () => { const c = getComputedStyle(right); return right.clientHeight - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom); };
 function paper(lines, text = '') {
   const p = el('p', 'lines', text); p.style.height = lines * LINE + 'px'; return p;
 }
@@ -197,7 +203,7 @@ function layout(b) {
   stopPen(); leaf.hidden = true; turning = false; at = 0;
   single = innerWidth <= 700;
   left.replaceChildren(); right.replaceChildren(info);
-  const room = right.clientHeight - (single ? 104 : PAD), full = Math.floor(room / LINE);
+  const room = inner(), full = Math.floor(room / LINE);
   const first = single ? Math.max(3, Math.floor((room - info.offsetHeight - 20) / LINE)) : full;
   right.replaceChildren();
   let rest = b.notes || 'Henüz bir düşünce yazmadın.', part;
@@ -216,7 +222,7 @@ const info = $('d-bilgi');
 const step = () => single ? 1 : 2;
 function make(page, copy) {
   const out = [];
-  if (!page) return [paper(Math.floor((right.clientHeight - PAD) / LINE))];
+  if (!page) return [paper(Math.floor(inner() / LINE))];
   if (page.info) out.push(copy ? info.cloneNode(true) : info);
   if (page.lines) { const p = paper(page.lines, page.seen ? page.text : ''); p.page = page; out.push(p); }
   if (page.more) { const m = el('button', 'more', 'Yazmaya devam et'); m.onclick = edit; out.push(m); }
@@ -342,7 +348,7 @@ function preview() {
   $('renkler').querySelectorAll('label:not(.own)').forEach(l => { const r = l.firstElementChild; r.checked = r.value === draft.color; l.classList.toggle('dolu', r.checked); });
   if (/^#/.test(draft.color)) $('renk').value = draft.color;
   $('f-kapak').replaceChildren(cover({ ...draft, title: $('ad').value || 'Kitabın adı', author: $('yazar').value }, innerWidth < 641 ? 150 : 260));
-  $('f-ipucu').textContent = draft.cover ? 'Kapağı değiştir' : 'Kapak fotoğrafı seç ya da buraya sürükle';
+  $('f-ipucu').textContent = draft.cover ? 'Kapağı değiştir' : (matchMedia('(hover:none)').matches ? 'Kapak fotoğrafı seç' : 'Kapak fotoğrafı seç ya da buraya sürükle');
 }
 function openForm(b) {
   const now = new Date();
