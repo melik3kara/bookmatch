@@ -51,7 +51,7 @@ async function remove(id) {
 }
 
 /* ---------- görünüm ---------- */
-let wallpaper = 'krem';
+let wallpaper = 'bahce';
 const hash = s => [...s].reduce((h, c) => (h * 31 + c.codePointAt(0)) >>> 0, 7);
 const colorOf = b => b.color || (wallpaper === 'bahce' ? VIVID : SOFT)[(b.sample ? -b.added : hash(b.title)) % 9];
 // Koyu bir kapak rengi seçilirse yazı açık olsun.
@@ -449,22 +449,22 @@ $('yedek').onchange = async e => {
 /* ---------- başlangıç ---------- */
 $('sirala').onchange = render;
 /* Duvarlar. Yeni tema eklemek için: buraya bir satır, style.css'e aynı adla bir sınıf. */
-const WALLS = [
+const WALLS = [ // ilki açılışta gelen duvar
+  { id: 'bahce', name: 'bahar bahçesi', img: 'bahce', vivid: true },
   { id: 'krem', name: 'krem', img: 'duvar' },
   { id: 'anilar', name: 'fotoğraf ve dantel', img: 'anilar' },
-  { id: 'bahce', name: 'bahar bahçesi', img: 'bahce', vivid: true },
 ];
 const PLAIN = ['#faf3e6', '#f3d9d6', '#f7dfc4', '#f6ebb8', '#d5e3c8', '#cfe3ea', '#d9d3ec', '#d98f8a', '#8fae8b', '#6f8fb3', '#6b4a5e', '#2f3e4e'];
 const isPlain = v => /^#[\da-f]{6}$/i.test(v);
 function wall(v) {
-  wallpaper = isPlain(v) || WALLS.some(w => w.id === v) ? v : 'krem';
+  wallpaper = isPlain(v) || WALLS.some(w => w.id === v) ? v : WALLS[0].id;
   const body = document.body, plain = isPlain(wallpaper);
   body.className = plain ? 'duz' : wallpaper;
   body.style.setProperty('--wall', plain ? wallpaper : '');
   body.classList.toggle('koyu', plain && light(wallpaper) < 140);
   document.querySelector('meta[name=theme-color]').content = plain ? wallpaper : '#f9f0e1';
 }
-let before = 'krem';
+let before = wallpaper;
 const panel = $('panel');
 function tryWall(v) {
   wall(v); render();
@@ -494,7 +494,7 @@ function closePanel(keep) {
 $('p-kullan').onclick = () => closePanel(true);
 $('p-vazgec').onclick = $('p-kapat').onclick = () => closePanel(false);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && panel.open && !document.querySelector('dialog:modal')) closePanel(false); });
-try { wall(localStorage.kitaplikDuvar ?? 'krem'); } catch { wall('krem'); }
+try { wall(localStorage.kitaplikDuvar); } catch { wall(); }
 let width = 0;
 const resize = new ResizeObserver(() => { if (shelves.clientWidth !== width) { width = shelves.clientWidth; render(); } });
 (async () => {
