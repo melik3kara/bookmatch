@@ -160,6 +160,10 @@ dialog::backdrop{background:#5b483fa6}
 #f-kapak{display:block;aspect-ratio:2/3}
 .kucuk{width:min(420px,100% - 28px)}
 .kucuk p{margin:12px 0 0;font-size:15px}
+.kucuk ol{margin:12px 0;padding-left:20px;font-size:15px}
+.kucuk li{margin:6px 0}
+.dugme{display:inline-flex;align-items:center;font:var(--serif);color:inherit;text-decoration:none;border:1px solid var(--line);border-radius:99px;min-height:44px;padding:0 20px;margin-top:14px}
+.dugme:hover{border-color:var(--rose);color:var(--rose)}
 .kucuk .hata{min-height:23px;margin:8px 0}
 .sifre{position:relative}
 .sifre .link{position:absolute;right:0;top:0}
@@ -247,3 +251,13 @@ fieldset label:focus-within{outline:1.5px solid var(--rose);border-radius:8px}
   #d-ad{font-size:32px}.acts{margin-top:10px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01s!important;animation-delay:0s!important}}
+
+/* Masaüstü süsü */
+html.sus,.sus body{background:none;overflow:hidden}
+.sus body{min-height:0;height:100vh;justify-content:flex-end;user-select:none;-webkit-user-select:none;cursor:grab}
+.sus body::before{content:none}
+.sus :is(.head,.flora,footer,.sr){display:none!important}
+.sus main{flex:none;width:calc(100% - 24px)!important;margin:0 auto!important;padding:0!important}
+.sus .row{margin-bottom:calc(78px*var(--k))}
+.sus .row>img{right:14px}
+.sus .empty{color:#fff;text-shadow:0 1px 6px #000}

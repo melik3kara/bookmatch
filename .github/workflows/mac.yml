@@ -1,0 +1,21 @@
+name: Mac süsü
+on:
+  push:
+    branches: [main]
+    paths: ['mac/**', '.github/workflows/mac.yml']
+permissions:
+  contents: write
+jobs:
+  derle:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: mac/derle.sh
+      - name: Dene ve ekran görüntüsü al
+        run: mac/dene.sh
+      - name: Yayınla
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "mac-$GITHUB_RUN_NUMBER" mac/cikti/Kitapligim.dmg mac/cikti/*.png --title "Kitaplığım, masaüstü süsü" --notes "Mac için küçük raf. macOS 13 ve üstü." --latest

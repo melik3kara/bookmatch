@@ -112,6 +112,11 @@ const SORT = {
   dusuk: (a, b) => a.rating - b.rating || SORT.yeni(a, b),
 };
 
+// Masaüstü süsü (?sus): yalnızca raf ve kitaplar, arka plan yok. mac/ klasöründeki uygulama bunu gösterir.
+const SUS = new URLSearchParams(location.search).has('sus');
+document.documentElement.classList.toggle('sus', SUS);
+const toApp = m => window.webkit?.messageHandlers?.kitaplik?.postMessage(m);
+
 function render() {
   const demo = !books.length && !started, all = demo ? SAMPLES : books;
   const years = [...new Set(all.map(b => b.year))].sort((a, b) => b - a);
@@ -133,7 +138,7 @@ function render() {
   const rows = [[]]; let used = 0;
   shown = list.map(b => {
     const h = hash(b.title), H = Math.round((200 + h % 6 * 8) * k), s = Math.round(thick(b) * k), cw = Math.round(H * .66);
-    if (used + s + 3 > (W < 620 ? W - 8 : W - 28 - 140 * k)) { rows.push([]); used = 0; }
+    if (used + s + 3 > (W < 620 && !SUS ? W - 8 : W - 28 - 140 * k)) { rows.push([]); used = 0; }
     used += s + 3;
     const e = el('button', 'book'), box = el('span', 'box'), sp = el('span', 'spine'), f = el('span', 'face');
     e.style.cssText = `--s:${s}px;--h:${H}px;--cw:${cw}px`; e.style.setProperty('--c', colorOf(b)); e.style.setProperty('--i', inkOf(colorOf(b)));
@@ -144,16 +149,17 @@ function render() {
     let ready = false;
     e.onpointerdown = ev => { ready = ev.pointerType === 'mouse' || active === e; };
     e.onfocus = () => activate(e);
-    e.onclick = ev => { if (ev.detail === 0 || ready) openDetail(b); else activate(e); }; // dokunmatikte ilk dokunuş öne getirir
+    e.onclick = ev => { if (SUS) toApp({ kitap: b.id }); else if (ev.detail === 0 || ready) openDetail(b); else activate(e); }; // dokunmatikte ilk dokunuş öne getirir
     rows.at(-1).push(e);
     return e;
   });
-  while (rows.length < 2) rows.push([]);
+  if (SUS) { rows.length = Math.min(rows.length, Math.max(1, Math.floor(innerHeight / (336 * k)))); shown = rows.flat(); }
+  else while (rows.length < 2) rows.push([]);
   active = null;
   shelves.replaceChildren(...rows.map((r, i) => {
     const d = el('div', 'row'); d.append(...r);
     if (!list.length && !i) d.append(el('p', 'empty', 'Rafın boş. İlk kitabını ekle.'));
-    if (i === rows.length - 1 && (W < 620 ? r.length < 4 : r.length * 50 < W - 420) && !['kahve', 'kar', 'ari'].includes(wallpaper)) { const l = el('img'); l.src = wallpaper === 'bahce' ? 'img/kedi.webp' : 'img/cicek6.webp'; l.alt = ''; d.append(l); }
+    if (SUS ? i === rows.length - 1 : i === rows.length - 1 && (W < 620 ? r.length < 4 : r.length * 50 < W - 420) && !['kahve', 'kar', 'ari'].includes(wallpaper)) { const l = el('img'); l.src = SUS || wallpaper === 'bahce' ? 'img/kedi.webp' : 'img/cicek6.webp'; l.alt = ''; d.append(l); }
     return d;
   }));
 }
@@ -193,6 +199,18 @@ shelves.addEventListener('keydown', ev => {
   const i = shown.indexOf(document.activeElement), step = { ArrowRight: 1, ArrowLeft: -1 }[ev.key];
   if (i >= 0 && step && shown[i + step]) { ev.preventDefault(); shown[i + step].focus(); }
 });
+
+if (SUS) {
+  // Boş yerden tutunca pencere taşınır, sağ tık uygulamanın menüsünü açar.
+  addEventListener('mousedown', e => { if (e.button === 0 && !e.target.closest('.book')) toApp({ tasi: 1 }); });
+  addEventListener('contextmenu', e => { e.preventDefault(); toApp({ menu: 1 }); });
+}
+// Uygulama öndeyken olmasa da fareyi izleyip buraya bildirir.
+function appMouse(x, y) {
+  const e = x < 0 ? null : document.elementFromPoint(x, y), o = { bubbles: true, clientX: x, clientY: y, pointerType: 'mouse' };
+  if (e && shelves.contains(e)) e.dispatchEvent(new PointerEvent('pointermove', o)); else shelves.dispatchEvent(new PointerEvent('pointerleave', o));
+}
+const openById = id => { const b = [...books, ...SAMPLES].find(b => b.id === id); if (b && !$('detay').open) openDetail(b); };
 
 /* ---------- ayrıntı ---------- */
 let current = null;
@@ -538,6 +556,9 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && panel.open
 try { wall(localStorage.kitaplikDuvar); } catch { wall(); }
 let width = 0;
 const resize = new ResizeObserver(() => { if (shelves.clientWidth !== width) { width = shelves.clientWidth; render(); } });
+if (SUS) addEventListener('resize', () => render());
+// İndirme yalnızca Mac'te, sitenin kendisinde görünür.
+$('masaustu').onclick = () => $('mac-kutu').showModal();
 const ready = (async () => {
   try { started = localStorage.kitaplikBasladi === '1'; } catch {}
   try { db = await openDb(); books = await store('readonly', s => s.getAll()); } catch { db = null; }

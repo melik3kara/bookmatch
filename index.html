@@ -42,6 +42,7 @@
 <main id="raflar" aria-label="Raf"></main>
 <footer>
   <p><span id="saklama">Kitapların yalnızca bu tarayıcıda saklanır. Tarayıcı verilerini silersen raf da silinir, arada bir yedek al.</span><br>Çiçek, fotoğraf ve danteller Smithsonian Open Access arşivinden (CC0).</p>
+  <button id="masaustu" hidden>Kitaplığımı masaüstüme koy</button>
   <button id="yedekle">Yedek indir</button>
   <button id="yukle">Yedekten yükle</button>
   <input type="file" id="yedek" accept=".json,application/json" hidden>
@@ -129,6 +130,17 @@
     <p id="h-durum" role="status"></p>
     <button id="h-cik">Çıkış yap</button> <button id="h-sil" class="link">Hesabı sil</button>
   </div>
+</dialog>
+<dialog id="mac-kutu" class="kucuk" aria-labelledby="m-baslik">
+  <button class="x" data-kapat aria-label="Kapat">×</button>
+  <h2 id="m-baslik">Masaüstüne koy</h2>
+  <p>Rafın, Mac'inin masaüstünde küçük bir süs gibi durur. Fareyi yaklaştırınca kitaplar öne çıkar, tıklayınca kitap açılır.</p>
+  <ol>
+    <li>İndir, açılan pencerede Kitaplığım'ı Applications klasörüne sürükle ve oradan aç.</li>
+    <li>Mac ilk seferde "doğrulanamadı" der. Sistem Ayarları, Gizlilik ve Güvenlik'e girip en altta "Yine de Aç"a bas.</li>
+    <li>Kitaplarının oraya gelmesi için rafa sağ tıkla, "Kitaplığı aç" de ve hesabınla gir.</li>
+  </ol>
+  <a class="dugme" href="https://github.com/melik3kara/bookmatch/releases/latest/download/Kitapligim.dmg">Mac için indir</a>
 </dialog>
 <script src="app.js"></script>
 <script src="hesap.js"></script>
