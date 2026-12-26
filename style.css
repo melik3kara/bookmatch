@@ -264,3 +264,11 @@ html.sus,.sus body{background:none;overflow:hidden}
 .sus .row>img{right:14px}
 .sus .empty{color:#fff;text-shadow:0 1px 6px #000}
 .sus .row::before{filter:drop-shadow(0 0 1px #fffc)} /* koyu masaüstünde de seçilsin */
+
+/* Hakkında sayfası */
+footer a{color:inherit;text-underline-offset:3px}
+.yazi main{width:min(680px,100% - 40px);padding:36px 0 60px}
+.yazi h2{font-size:38px;margin:38px 0 8px}
+.yazi img{display:block;width:100%;height:auto;border-radius:4px;margin-top:18px}
+.yazi li{margin:6px 0}
+.yazi .kucuk-not{font-size:14px;margin-top:36px}
