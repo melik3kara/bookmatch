@@ -12,19 +12,19 @@ const NOTES = [
   'Kitaba dair düşüncelerin bu sayfaya, el yazısıyla yazılıyormuş gibi dökülür. Bu bir örnek sayfa, kendi kitabını eklediğinde burada senin cümlelerin olacak.\n\nAltını çizdiğin bir cümleyi, seni en çok şaşırtan yeri ya da kitabı kime önereceğini not edebilirsin. Nerede okuduğunu, o gün havanın nasıl olduğunu, kitabı sana kimin verdiğini de yazabilirsin.\n\nUzun yazarsan düşüncelerin sayfalara bölünür. Sağ alttaki “çevir” yazısına ya da sayfanın kendisine dokun, yaprak dönsün.\n\nSol sayfaya dokununca geri dönersin. Klavyedeki sağ ve sol oklar da sayfayı çevirir, telefonda ise parmağınla kaydırman yeterli.\n\nİstersen her okuyuşunda yeni bir paragraf ekle. Yıllar sonra aynı kitaba dönünce, o zamanki hâlinle karşılaşmak güzel olabilir.',
 ];
 
-// Kitap: { id, title, author, year, month (0 = belirsiz), rating (0-5), notes, cover (data URL), color, added }
+// Kitap: { id, title, author, year, month (0 = belirsiz), rating (0-5), pages (0 = belirsiz), notes, cover (data URL), color, added }
 const SAMPLES = [
-  ['Kürk Mantolu Madonna', 'Sabahattin Ali', 2026, 11, 5], ['Küçük Prens', 'Antoine de Saint-Exupéry', 2026, 9, 5],
-  ['Tutunamayanlar', 'Oğuz Atay', 2026, 7, 4], ['Aşk ve Gurur', 'Jane Austen', 2026, 5, 5],
-  ['Dönüşüm', 'Franz Kafka', 2026, 4, 3], ['İnce Memed', 'Yaşar Kemal', 2026, 2, 5],
-  ['Şeker Portakalı', 'José Mauro de Vasconcelos', 2025, 12, 4], ['Saatleri Ayarlama Enstitüsü', 'Ahmet Hamdi Tanpınar', 2025, 10, 5],
-  ['Uğultulu Tepeler', 'Emily Brontë', 2025, 8, 4], ['1984', 'George Orwell', 2025, 6, 4],
-  ['Masumiyet Müzesi', 'Orhan Pamuk', 2025, 3, 3], ['Suç ve Ceza', 'Fyodor Dostoyevski', 2025, 1, 5],
-  ['Serenad', 'Zülfü Livaneli', 2024, 11, 4], ['Yüzyıllık Yalnızlık', 'Gabriel García Márquez', 2024, 9, 5],
-  ['Aylak Adam', 'Yusuf Atılgan', 2024, 7, 4], ['Beyaz Geceler', 'Fyodor Dostoyevski', 2024, 6, 3],
-  ['Martin Eden', 'Jack London', 2024, 4, 5], ['Simyacı', 'Paulo Coelho', 2024, 1, 2],
-].map(([title, author, year, month, rating], i) => ({
-  id: 'ornek-' + i, title, author, year, month, rating, added: -i, sample: true,
+  ['Kürk Mantolu Madonna', 'Sabahattin Ali', 2026, 11, 5, 160], ['Küçük Prens', 'Antoine de Saint-Exupéry', 2026, 9, 5, 112],
+  ['Tutunamayanlar', 'Oğuz Atay', 2026, 7, 4, 724], ['Aşk ve Gurur', 'Jane Austen', 2026, 5, 5, 424],
+  ['Dönüşüm', 'Franz Kafka', 2026, 4, 3, 104], ['İnce Memed', 'Yaşar Kemal', 2026, 2, 5, 436],
+  ['Şeker Portakalı', 'José Mauro de Vasconcelos', 2025, 12, 4, 184], ['Saatleri Ayarlama Enstitüsü', 'Ahmet Hamdi Tanpınar', 2025, 10, 5, 382],
+  ['Uğultulu Tepeler', 'Emily Brontë', 2025, 8, 4, 400], ['1984', 'George Orwell', 2025, 6, 4, 352],
+  ['Masumiyet Müzesi', 'Orhan Pamuk', 2025, 3, 3, 592], ['Suç ve Ceza', 'Fyodor Dostoyevski', 2025, 1, 5, 687],
+  ['Serenad', 'Zülfü Livaneli', 2024, 11, 4, 481], ['Yüzyıllık Yalnızlık', 'Gabriel García Márquez', 2024, 9, 5, 464],
+  ['Aylak Adam', 'Yusuf Atılgan', 2024, 7, 4, 160], ['Beyaz Geceler', 'Fyodor Dostoyevski', 2024, 6, 3, 96],
+  ['Martin Eden', 'Jack London', 2024, 4, 5, 480], ['Simyacı', 'Paulo Coelho', 2024, 1, 2, 188],
+].map(([title, author, year, month, rating, pages], i) => ({
+  id: 'ornek-' + i, title, author, year, month, rating, pages, added: -i, sample: true,
   notes: NOTES[i % NOTES.length],
 }));
 
@@ -58,6 +58,8 @@ const colorOf = b => b.color || (WALLS.find(w => w.id === wallpaper)?.books || S
 // Koyu bir kapak rengi seçilirse yazı açık olsun.
 const light = c => [.299, .587, .114].reduce((s, w, i) => s + w * parseInt(c.slice(1 + i * 2, 3 + i * 2), 16), 0);
 const inkOf = c => /^#/.test(c) && light(c) < 118 ? '#fff8ec' : '#46323e';
+// Sırt kalınlığı sayfa sayısıyla artar; sayfa yazılmadıysa rastgeledir ama kitap için hep aynı kalır.
+const thick = b => b.pages ? Math.min(92, Math.max(28, 20 + b.pages * .06)) : 30 + (hash(b.id + b.title) >>> 4) % 36;
 const when = b => b.year ? (b.month ? MONTHS[b.month - 1] + ' ' : '') + b.year : '';
 
 function cover(b, size) {
@@ -103,7 +105,7 @@ function render() {
   shelves.style.setProperty('--k', k);
   const rows = [[]]; let used = 0;
   shown = list.map(b => {
-    const h = hash(b.title), H = Math.round((200 + h % 6 * 8) * k), s = Math.round((36 + (h >>> 4) % 5 * 5) * k), cw = Math.round(H * .66);
+    const h = hash(b.title), H = Math.round((200 + h % 6 * 8) * k), s = Math.round(thick(b) * k), cw = Math.round(H * .66);
     if (used + s + 3 > (W < 620 ? W - 8 : W - 28 - 140 * k)) { rows.push([]); used = 0; }
     used += s + 3;
     const e = el('button', 'book'), box = el('span', 'box'), sp = el('span', 'spine'), f = el('span', 'face');
@@ -172,7 +174,7 @@ function openDetail(b) {
   left.append(info);
   $('d-ad').textContent = b.title; $('d-yazar').textContent = b.author;
   $('d-puan').textContent = b.rating ? '★'.repeat(b.rating) + '☆'.repeat(5 - b.rating) : '';
-  $('d-tarih').textContent = when(b);
+  $('d-tarih').textContent = [when(b), b.pages && !b.sample ? b.pages + ' sayfa' : ''].filter(Boolean).join(', ');
   $('d-islem').hidden = !!b.sample;
   $('sil').textContent = 'Raftan kaldır';
   $('acik').classList.add('opening');
@@ -356,7 +358,7 @@ function openForm(b) {
   draft = b ? { ...b } : { id: crypto.randomUUID?.() ?? 'k' + Date.now() + Math.random(), added: Date.now() };
   $('f-baslik').textContent = b ? 'Kitabı düzenle' : 'Yeni kitap';
   $('ad').value = b?.title ?? ''; $('yazar').value = b?.author ?? ''; $('dusunce').value = b?.notes ?? '';
-  $('ay').value = b ? b.month : now.getMonth() + 1; $('yil').value = b ? b.year || '' : now.getFullYear();
+  $('ay').value = b ? b.month : now.getMonth() + 1; $('yil').value = b ? b.year || '' : now.getFullYear(); $('sayfa').value = b?.pages || '';
   $('kapak').value = ''; $('hata').textContent = '';
   stars(b?.rating ?? 0); suggest(); preview();
   if (draft.cover) {
@@ -420,10 +422,11 @@ for (const t of ['dragover', 'dragleave', 'drop']) $('birak').addEventListener(t
 $('form').onsubmit = async e => {
   e.preventDefault();
   await coverJob;
-  const title = $('ad').value.trim(), y = $('yil').value.trim();
+  const title = $('ad').value.trim(), y = $('yil').value.trim(), s = $('sayfa').value.trim();
   if (!title) { $('hata').textContent = 'Kitabın adını yaz.'; return $('ad').focus(); }
   if ((y || !$('yil').validity.valid) && !(+y >= 1900 && +y <= 2100 && Number.isInteger(+y))) { $('hata').textContent = 'Yılı 2026 gibi dört haneli yaz.'; return $('yil').focus(); }
-  const b = { ...draft, title, author: $('yazar').value.trim(), notes: $('dusunce').value.trim(), rating, year: +y || 0, month: y ? +$('ay').value : 0 };
+  if ((s || !$('sayfa').validity.valid) && !(+s >= 1 && +s <= 9999 && Number.isInteger(+s))) { $('hata').textContent = 'Sayfa sayısını 320 gibi bir sayıyla yaz.'; return $('sayfa').focus(); }
+  const b = { ...draft, title, pages: +s || 0, author: $('yazar').value.trim(), notes: $('dusunce').value.trim(), rating, year: +y || 0, month: y ? +$('ay').value : 0 };
   try { await save([b]); } catch { return $('hata').textContent = 'Kaydedilemedi. Tarayıcının depolama alanı dolmuş olabilir.'; }
   if (year !== 'hepsi') year = b.year;
   $('form-kutu').close(); render();
@@ -443,7 +446,7 @@ $('yedek').onchange = async e => {
     const str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '', int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b ? v : 0;
     const list = JSON.parse(await file.text()).filter(b => b && str(b.id, 80) && str(b.title, 150)).map(b => ({
       id: str(b.id, 80), title: str(b.title, 150), author: str(b.author, 100), notes: str(b.notes, 5000),
-      year: int(b.year, 1900, 2100), month: int(b.month, 1, 12), rating: int(b.rating, 1, 5), added: Number(b.added) || 0,
+      year: int(b.year, 1900, 2100), month: int(b.month, 1, 12), rating: int(b.rating, 1, 5), pages: int(b.pages, 1, 9999), added: Number(b.added) || 0,
       ...(/^data:image\/(jpeg|png|webp);base64,/.test(b.cover) && { cover: b.cover }),
       ...(/^(hsl\(\d+ \d+% \d+%\)|#[\da-f]{6})$/.test(b.color) && { color: b.color }),
     }));
