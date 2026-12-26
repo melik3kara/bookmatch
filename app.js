@@ -558,6 +558,7 @@ let width = 0;
 const resize = new ResizeObserver(() => { if (shelves.clientWidth !== width) { width = shelves.clientWidth; render(); } });
 if (SUS) addEventListener('resize', () => render());
 // İndirme yalnızca Mac'te, sitenin kendisinde görünür.
+if (/Mac/.test(navigator.platform) && navigator.maxTouchPoints < 2 && !window.webkit?.messageHandlers?.kitaplik) $('masaustu').hidden = false;
 $('masaustu').onclick = () => $('mac-kutu').showModal();
 const ready = (async () => {
   try { started = localStorage.kitaplikBasladi === '1'; } catch {}

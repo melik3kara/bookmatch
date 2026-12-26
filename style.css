@@ -54,6 +54,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:16px;pa
 .opts{flex-wrap:wrap;gap:6px 22px}
 .bar label{display:flex;align-items:center;gap:8px;font:var(--serif)}
 .bar select{font:var(--serif);background:none;border:0;border-bottom:1px solid var(--line);height:44px;padding:0 2px}
+/* Safari kendi parlak kutusunu çizmesin */
+select{-webkit-appearance:none;appearance:none;background:no-repeat right 4px center/11px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%237b6a66' stroke-width='1.8'%3E%3Cpath d='M1 1.500l5 5 5-5'/%3E%3C/svg%3E")!important;padding-right:24px!important}
 .note{margin-top:12px;min-height:26px}
 .head{width:min(1180px,100% - 40px);margin-inline:auto;position:relative}
 .head>*{width:100%}
@@ -261,3 +263,4 @@ html.sus,.sus body{background:none;overflow:hidden}
 .sus .row{margin-bottom:calc(78px*var(--k))}
 .sus .row>img{right:14px}
 .sus .empty{color:#fff;text-shadow:0 1px 6px #000}
+.sus .row::before{filter:drop-shadow(0 0 1px #fffc)} /* koyu masaüstünde de seçilsin */
