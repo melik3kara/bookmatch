@@ -421,15 +421,22 @@ function tones(source) {
   return out.slice(0, 7).map(c => '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join(''));
 }
 // Fotoğrafı küçült, kenar rengini ve önerileri kapaktan al.
+// Kapağı en çok ~35 KB olacak kadar sıkıştırır. WebP yazamayan tarayıcı (Safari) JPEG kullanır.
+function tiny(c) {
+  const type = c.toDataURL('image/webp').startsWith('data:image/webp') ? 'image/webp' : 'image/jpeg';
+  let out;
+  for (const q of [.8, .7, .6, .5, .4]) { out = c.toDataURL(type, q); if (out.length < 48e3) break; }
+  return out;
+}
 async function readCover(file) {
   const url = URL.createObjectURL(file);
   try {
     const im = new Image(); im.src = url; await im.decode();
-    const q = Math.min(1, 640 / Math.max(im.naturalWidth, im.naturalHeight)), c = el('canvas');
+    const q = Math.min(1, 480 / Math.max(im.naturalWidth, im.naturalHeight)), c = el('canvas');
     c.width = Math.max(1, Math.round(im.naturalWidth * q)); c.height = Math.max(1, Math.round(im.naturalHeight * q));
     const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
     const list = tones(c);
-    return { cover: c.toDataURL('image/jpeg', .84), color: list[0], list };
+    return { cover: tiny(c), color: list[0], list };
   } finally { URL.revokeObjectURL(url); }
 }
 let coverJob = null;
