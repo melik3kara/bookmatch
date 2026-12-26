@@ -101,7 +101,7 @@ const cloud = (() => {
     const inside = !!me && m !== 'sil';
     $('h-icerde').hidden = !inside; $('h-form').hidden = inside;
     $('h-baslik').textContent = inside ? me.name : { ac: 'Hesap aç', gir: 'Giriş yap', sil: 'Hesabı sil' }[m];
-    $('h-ad-kutu').hidden = m === 'sil'; $('h-tamam').textContent = { ac: 'Hesap aç ve kaydet', gir: 'Giriş yap', sil: 'Hesabımı ve kitaplarımı sil' }[m];
+    $('h-ad-kutu').hidden = m === 'sil'; $('h-onay-kutu').hidden = m !== 'ac'; $('h-onay').checked = false; $('h-tamam').textContent = { ac: 'Hesap aç ve kaydet', gir: 'Giriş yap', sil: 'Hesabımı ve kitaplarımı sil' }[m];
     $('h-not').textContent = { ac: 'Şifren en az 8 karakter olsun, içinde harf ve rakam bulunsun. Unutursan geri getiremeyiz, bir yere not et. Kullanıcı adın ve kitapların Google Firebase üzerinde saklanır.', gir: books.length ? 'Bu tarayıcıdaki kitaplar da hesabına eklenir.' : '', sil: 'Bu işlem geri alınamaz. Onaylamak için şifreni yaz.' }[m];
     $('h-degis').textContent = { ac: 'Zaten hesabım var', gir: 'Yeni hesap aç', sil: 'Vazgeç' }[m];
     $('h-sifre').autocomplete = m === 'ac' ? 'new-password' : 'current-password';
@@ -109,6 +109,8 @@ const cloud = (() => {
   $('hesap').onclick = () => { setMode(me && state === 'yeniden giriş gerekli' ? 'gir' : 'ac'); if (me && mode === 'gir') { $('h-icerde').hidden = true; $('h-form').hidden = false; $('h-baslik').textContent = 'Giriş yap'; $('h-ad').value = me.name; } box.showModal(); };
   $('h-degis').onclick = () => setMode(mode === 'ac' ? 'gir' : 'ac');
   $('h-sil').onclick = () => { setMode('sil'); $('h-sifre').focus(); };
+  // Yeni sekmede açılır ki yazılanlar kaybolmasın. Mac uygulamasında sekme yok, orada aynı pencerede açılır.
+  document.querySelectorAll('.kvkk').forEach(a => a.onclick = e => { if (window.open(a.href, '_blank')) e.preventDefault(); });
   $('h-goster').onclick = () => { const p = $('h-sifre'), on = p.type === 'password'; p.type = on ? 'text' : 'password'; $('h-goster').textContent = on ? 'gizle' : 'göster'; };
 
   // Yeni şifre kuralları. Girişte uygulanmaz, eski şifreler çalışmaya devam eder.
@@ -126,6 +128,7 @@ const cloud = (() => {
     if (!/^[a-z0-9_]{3,20}$/.test(name)) { err.textContent = 'Kullanıcı adı 3-20 karakter olsun, harf ve rakam kullan.'; return $('h-ad').focus(); }
     const no = mode === 'ac' ? weak(password, name) : password ? '' : 'Şifreni yaz.';
     if (no) { err.textContent = no; return $('h-sifre').focus(); }
+    if (mode === 'ac' && !$('h-onay').checked) { err.textContent = 'Devam etmek için aydınlatma metnini okuyup kutuyu işaretle.'; return $('h-onay').focus(); }
     ok.disabled = true; err.textContent = '';
     try {
       const j = await auth(mode === 'ac' ? 'signUp' : 'signInWithPassword', { email: mail(name), password, returnSecureToken: true });
