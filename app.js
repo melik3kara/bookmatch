@@ -5,6 +5,7 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 const SOFT = ['#e6bfc3', '#c3d0bb', '#eedcb2', '#c0c9dc', '#ebcbb3', '#d2c4da', '#bdd3d2', '#eed3d3', '#dad8b8'];
 const VIVID = ['#f2777f', '#5cba8c', '#ffcf3f', '#5f95ea', '#ff9a56', '#a87be0', '#3fbdc4', '#ff9cc0', '#b9d148'];
+const KAHVE = ['#e9d9b4', '#3f5b7d', '#d9a24f', '#8fa9bd', '#a8505c', '#f2e8d2', '#8c9a78', '#7a4a35', '#e3b7a0']; // çizgili yatak, fincan, kahve
 const FLOWERS = ['cicek1', 'cicek2', 'cicek4', 'cicek5', 'cicek6'];
 
 const NOTES = [
@@ -53,7 +54,7 @@ async function remove(id) {
 /* ---------- görünüm ---------- */
 let wallpaper = 'bahce';
 const hash = s => [...s].reduce((h, c) => (h * 31 + c.codePointAt(0)) >>> 0, 7);
-const colorOf = b => b.color || (wallpaper === 'bahce' ? VIVID : SOFT)[(b.sample ? -b.added : hash(b.title)) % 9];
+const colorOf = b => b.color || (WALLS.find(w => w.id === wallpaper)?.books || SOFT)[(b.sample ? -b.added : hash(b.title)) % 9];
 // Koyu bir kapak rengi seçilirse yazı açık olsun.
 const light = c => [.299, .587, .114].reduce((s, w, i) => s + w * parseInt(c.slice(1 + i * 2, 3 + i * 2), 16), 0);
 const inkOf = c => /^#/.test(c) && light(c) < 118 ? '#fff8ec' : '#46323e';
@@ -123,7 +124,7 @@ function render() {
   shelves.replaceChildren(...rows.map((r, i) => {
     const d = el('div', 'row'); d.append(...r);
     if (!list.length && !i) d.append(el('p', 'empty', 'Rafın boş. İlk kitabını ekle.'));
-    if (i === rows.length - 1 && (W < 620 ? r.length < 4 : r.length * 50 < W - 420)) { const l = el('img'); l.src = wallpaper === 'bahce' ? 'img/kedi.webp' : 'img/cicek6.webp'; l.alt = ''; d.append(l); }
+    if (i === rows.length - 1 && (W < 620 ? r.length < 4 : r.length * 50 < W - 420) && wallpaper !== 'kahve') { const l = el('img'); l.src = wallpaper === 'bahce' ? 'img/kedi.webp' : 'img/cicek6.webp'; l.alt = ''; d.append(l); }
     return d;
   }));
 }
@@ -456,7 +457,8 @@ $('yedek').onchange = async e => {
 $('sirala').onchange = render;
 /* Duvarlar. Yeni tema eklemek için: buraya bir satır, style.css'e aynı adla bir sınıf. */
 const WALLS = [ // ilki açılışta gelen duvar
-  { id: 'bahce', name: 'bahar bahçesi', img: 'bahce', vivid: true },
+  { id: 'bahce', name: 'bahar bahçesi', img: 'bahce', books: VIVID },
+  { id: 'kahve', name: 'kahveli kedi', img: 'kahve', books: KAHVE },
   { id: 'krem', name: 'krem', img: 'duvar' },
   { id: 'anilar', name: 'fotoğraf ve dantel', img: 'anilar' },
 ];
@@ -479,7 +481,7 @@ function tryWall(v) {
 }
 $('hazir').append(...WALLS.map(w => {
   const b = el('button'), t = el('span', 'thumb'); b.dataset.v = w.id;
-  t.append(...[44, 38, 50, 42, 47].map((h, i) => { const k = el('i'); k.style.cssText = `--h:${h}px;--c:${(w.vivid ? VIVID : SOFT)[i]}`; return k; }));
+  t.append(...[44, 38, 50, 42, 47].map((h, i) => { const k = el('i'); k.style.cssText = `--h:${h}px;--c:${(w.books || SOFT)[i]}`; return k; }));
   b.append(t, w.name); b.onclick = () => tryWall(w.id); b.img = w.img; return b;
 }));
 $('duz').append(...PLAIN.map(c => {
