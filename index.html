@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Kitaplığım</title>
+<meta name="claude:search" content="Türkçe, etkileşimli kişisel kitaplık. Okunan kitaplar kapak fotoğrafı, yazar, puan ve düşüncelerle ince ahşap raflara dizilir; fare yaklaşınca kitap öne gelir, tıklayınca sayfası açılıp düşünceler el yazısıyla belirir. Yıla göre süzülür, puana ya da tarihe göre sıralanır. Krem duvar ya da eski fotoğraf ve dantel arka planı. Personal bookshelf, reading log, book tracker.">
+<meta name="description" content="Okuduğun kitapları kendi rafına diz.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f9f0e1">
+<link rel="icon" href="img/cicek5.webp">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="flora" aria-hidden="true">
+  <img src="img/cicek4.webp" alt="">
+  <img src="img/cicek2.webp" alt="">
+  <img src="img/cicek1.webp" alt="">
+</div>
+<div class="head">
+<header>
+  <h1>Kitaplığım</h1>
+  <button id="ekle">Kitap ekle</button>
+</header>
+<div class="bar">
+  <div class="years" id="yillar" role="group" aria-label="Okuma yılı"></div>
+  <div class="opts">
+    <label for="sirala">Sırala
+      <select id="sirala">
+        <option value="yeni">en son okunan</option>
+        <option value="eski">ilk okunan</option>
+        <option value="puan">en yüksek puan</option>
+        <option value="dusuk">en düşük puan</option>
+      </select>
+    </label>
+    <label for="duvar">Duvar
+      <select id="duvar">
+        <option value="krem">krem</option>
+        <option value="anilar">fotoğraf ve dantel</option>
+      </select>
+    </label>
+  </div>
+</div>
+<p class="note" id="not" role="status"></p>
+</div>
+<main id="raflar" aria-label="Raf"></main>
+<footer>
+  <p>Kitapların yalnızca bu tarayıcıda saklanır. Tarayıcı verilerini silersen raf da silinir, arada bir yedek al.<br>Çiçek, fotoğraf ve danteller Smithsonian Open Access arşivinden (CC0).</p>
+  <button id="yedekle">Yedek indir</button>
+  <button id="yukle">Yedekten yükle</button>
+  <input type="file" id="yedek" accept=".json,application/json" hidden>
+</footer>
+
+<dialog id="detay" aria-labelledby="d-ad">
+  <div class="spread" id="acik">
+    <div class="page right" id="d-sag"><p id="d-dusunce"></p></div>
+    <div class="leaf two" aria-hidden="true"><div class="page"></div><div class="page back"></div></div>
+    <div class="leaf one" aria-hidden="true"><div id="d-kapak"></div><div class="page back"></div></div>
+    <div class="page left" id="d-sol">
+      <div id="d-bilgi">
+        <h2 id="d-ad"></h2>
+        <p class="by" id="d-yazar"></p>
+        <p class="meta"><span id="d-puan"></span><span id="d-tarih"></span></p>
+        <div class="acts" id="d-islem">
+          <button id="duzenle">Düzenle</button>
+          <button id="sil">Raftan kaldır</button>
+        </div>
+      </div>
+    </div>
+    <button class="x" data-kapat aria-label="Kapat">×</button>
+  </div>
+</dialog>
+
+<dialog id="form-kutu" aria-labelledby="f-baslik">
+  <button class="x" data-kapat aria-label="Kapat">×</button>
+  <form id="form" class="two-col" novalidate>
+    <label class="drop" id="birak" for="kapak">
+      <span id="f-kapak"></span>
+      <span class="hint" id="f-ipucu">Kapak fotoğrafı seç ya da buraya sürükle</span>
+      <input type="file" id="kapak" accept="image/*">
+    </label>
+    <div>
+      <h2 id="f-baslik"></h2>
+      <label for="ad">Kitabın adı</label>
+      <input id="ad" maxlength="150" autocomplete="off">
+      <label for="yazar">Yazarı</label>
+      <input id="yazar" maxlength="100" autocomplete="off">
+      <div class="half">
+        <div><label for="ay">Okuduğun ay</label><select id="ay"></select></div>
+        <div><label for="yil">Yıl</label><input id="yil" type="number" inputmode="numeric" min="1900" max="2100"></div>
+      </div>
+      <fieldset id="puan"><legend>Puanın</legend></fieldset>
+      <label for="dusunce">Düşüncelerin</label>
+      <textarea id="dusunce" rows="4" maxlength="5000"></textarea>
+      <p id="hata" role="alert"></p>
+      <button>Rafa koy</button>
+    </div>
+  </form>
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>
