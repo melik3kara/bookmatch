@@ -18,4 +18,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "mac-$GITHUB_RUN_NUMBER" mac/cikti/Kitapligim.dmg mac/cikti/*.png --title "Kitaplığım, masaüstü süsü" --notes "Mac için küçük raf. macOS 13 ve üstü." --latest
+          gh release create "mac-$GITHUB_RUN_NUMBER" mac/cikti/Rafimda.dmg mac/cikti/*.png --title "Rafımda, masaüstü süsü" --notes "Mac için küçük raf. macOS 13 ve üstü." --latest

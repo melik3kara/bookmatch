@@ -1,4 +1,4 @@
-# Kitaplığım
+# Rafımda
 
 Okuduğun kitapları kapağı, puanı ve düşüncelerinle dizdiğin etkileşimli bir raf.
 

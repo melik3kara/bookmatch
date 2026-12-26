@@ -1,9 +1,9 @@
-// Kitaplığım, masaüstü süsü. Sitenin yalnızca raf halini (?sus) saydam bir pencerede gösterir.
+// Rafımda, masaüstü süsü. Sitenin yalnızca raf halini (?sus) saydam bir pencerede gösterir.
 import Cocoa
 import ServiceManagement
 import WebKit
 
-let site = URL(string: ProcessInfo.processInfo.environment["KITAPLIK_SITE"] ?? "https://melik3kara.github.io/bookmatch/")!
+let site = URL(string: ProcessInfo.processInfo.environment["KITAPLIK_SITE"] ?? "https://melik3kara.github.io/rafimda/")!
 let prefs = UserDefaults.standard
 
 final class ShelfWindow: NSWindow {
@@ -27,7 +27,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDelega
         buildMainMenu()
         menu.delegate = self
         status = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        status.button?.image = NSImage(systemSymbolName: "books.vertical", accessibilityDescription: "Kitaplığım")
+        status.button?.image = NSImage(systemSymbolName: "books.vertical", accessibilityDescription: "Rafımda")
         status.menu = menu
 
         let start = sizes[1].size, screen = NSScreen.main?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1280, height: 800)
@@ -100,7 +100,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDelega
     @objc func openRoom() {
         if room == nil {
             let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1180, height: 800), styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
-            w.title = "Kitaplığım"
+            w.title = "Rafımda"
             w.isReleasedWhenClosed = false
             w.minSize = NSSize(width: 400, height: 500)
             w.center()
@@ -160,7 +160,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDelega
     func menuNeedsUpdate(_ m: NSMenu) {
         m.removeAllItems()
         func add(_ t: String, _ s: Selector, on: Bool = false, tag: Int = 0) { let i = m.addItem(withTitle: t, action: s, keyEquivalent: ""); i.target = self; i.state = on ? .on : .off; i.tag = tag }
-        add("Kitaplığı aç", #selector(openRoom))
+        add("Rafımı aç", #selector(openRoom))
         m.addItem(.separator())
         for (i, s) in sizes.enumerated() { add(s.name, #selector(resize(_:)), on: shelf.frame.size == s.size, tag: i) }
         m.addItem(.separator())
@@ -181,7 +181,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDelega
     @objc func quit() { NSApp.terminate(nil) }
     func buildMainMenu() { // kopyala, yapıştır, kapat kısayolları için
         let bar = NSMenu(), app = NSMenu(), edit = NSMenu(title: "Düzen"), win = NSMenu(title: "Pencere")
-        app.addItem(withTitle: "Kitaplığım'ı kapat", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        app.addItem(withTitle: "Rafımda'yı kapat", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         edit.addItem(withTitle: "Geri al", action: Selector(("undo:")), keyEquivalent: "z")
         edit.addItem(withTitle: "Kes", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
         edit.addItem(withTitle: "Kopyala", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
