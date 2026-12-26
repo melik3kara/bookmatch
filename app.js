@@ -55,7 +55,8 @@ let wallpaper = 'krem';
 const hash = s => [...s].reduce((h, c) => (h * 31 + c.codePointAt(0)) >>> 0, 7);
 const colorOf = b => b.color || (wallpaper === 'bahce' ? VIVID : SOFT)[(b.sample ? -b.added : hash(b.title)) % 9];
 // Koyu bir kapak rengi seçilirse yazı açık olsun.
-const inkOf = c => /^#/.test(c) && [.299, .587, .114].reduce((s, w, i) => s + w * parseInt(c.slice(1 + i * 2, 3 + i * 2), 16), 0) < 118 ? '#fff8ec' : '#46323e';
+const light = c => [.299, .587, .114].reduce((s, w, i) => s + w * parseInt(c.slice(1 + i * 2, 3 + i * 2), 16), 0);
+const inkOf = c => /^#/.test(c) && light(c) < 118 ? '#fff8ec' : '#46323e';
 const when = b => b.year ? (b.month ? MONTHS[b.month - 1] + ' ' : '') + b.year : '';
 
 function cover(b, size) {
@@ -305,7 +306,7 @@ $('sil').onclick = async () => {
   if ($('sil').textContent !== 'Emin misin? Kaldır') return $('sil').textContent = 'Emin misin? Kaldır';
   await remove(current.id); $('detay').close(); render();
 };
-document.querySelectorAll('dialog').forEach(d => {
+document.querySelectorAll('dialog:has([data-kapat])').forEach(d => {
   d.querySelector('[data-kapat]').onclick = () => d.close();
 });
 $('detay').addEventListener('click', e => { if (e.target === $('detay')) $('detay').close(); });
@@ -447,12 +448,53 @@ $('yedek').onchange = async e => {
 
 /* ---------- başlangıç ---------- */
 $('sirala').onchange = render;
+/* Duvarlar. Yeni tema eklemek için: buraya bir satır, style.css'e aynı adla bir sınıf. */
+const WALLS = [
+  { id: 'krem', name: 'krem', img: 'duvar' },
+  { id: 'anilar', name: 'fotoğraf ve dantel', img: 'anilar' },
+  { id: 'bahce', name: 'bahar bahçesi', img: 'bahce', vivid: true },
+];
+const PLAIN = ['#faf3e6', '#f3d9d6', '#f7dfc4', '#f6ebb8', '#d5e3c8', '#cfe3ea', '#d9d3ec', '#d98f8a', '#8fae8b', '#6f8fb3', '#6b4a5e', '#2f3e4e'];
+const isPlain = v => /^#[\da-f]{6}$/i.test(v);
 function wall(v) {
-  wallpaper = ['anilar', 'bahce'].includes(v) ? v : 'krem';
-  document.body.className = wallpaper; $('duvar').value = wallpaper;
+  wallpaper = isPlain(v) || WALLS.some(w => w.id === v) ? v : 'krem';
+  const body = document.body, plain = isPlain(wallpaper);
+  body.className = plain ? 'duz' : wallpaper;
+  body.style.setProperty('--wall', plain ? wallpaper : '');
+  body.classList.toggle('koyu', plain && light(wallpaper) < 140);
+  document.querySelector('meta[name=theme-color]').content = plain ? wallpaper : '#f9f0e1';
 }
-$('duvar').onchange = e => { wall(e.target.value); render(); try { localStorage.kitaplikDuvar = wallpaper; } catch {} };
-try { wall(localStorage.kitaplikDuvar); } catch {}
+let before = 'krem';
+const panel = $('panel');
+function tryWall(v) {
+  wall(v); render();
+  panel.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === wallpaper));
+  if (isPlain(wallpaper)) $('duz-renk').value = wallpaper;
+}
+$('hazir').append(...WALLS.map(w => {
+  const b = el('button'), t = el('span', 'thumb'); b.dataset.v = w.id;
+  t.append(...[44, 38, 50, 42, 47].map((h, i) => { const k = el('i'); k.style.cssText = `--h:${h}px;--c:${(w.vivid ? VIVID : SOFT)[i]}`; return k; }));
+  b.append(t, w.name); b.onclick = () => tryWall(w.id); b.img = w.img; return b;
+}));
+$('duz').append(...PLAIN.map(c => {
+  const b = el('button'); b.dataset.v = c; b.style.setProperty('--c', c); b.setAttribute('aria-label', 'Düz renk ' + c);
+  b.onclick = () => tryWall(c); return b;
+}));
+$('duz-renk').oninput = e => tryWall(e.target.value);
+$('duvar').onclick = () => {
+  if (panel.open) return closePanel(false);
+  before = wallpaper; tryWall(wallpaper);
+  for (const b of $('hazir').children) b.firstChild.style.setProperty('--t', `url(img/${b.img}.webp)`);
+  panel.show(); $('duvar').setAttribute('aria-expanded', 'true');
+};
+function closePanel(keep) {
+  if (keep) { try { localStorage.kitaplikDuvar = wallpaper; } catch {} } else if (wallpaper !== before) { wall(before); render(); }
+  panel.close(); $('duvar').setAttribute('aria-expanded', 'false'); $('duvar').focus();
+}
+$('p-kullan').onclick = () => closePanel(true);
+$('p-vazgec').onclick = $('p-kapat').onclick = () => closePanel(false);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && panel.open && !document.querySelector('dialog:modal')) closePanel(false); });
+try { wall(localStorage.kitaplikDuvar ?? 'krem'); } catch { wall('krem'); }
 let width = 0;
 const resize = new ResizeObserver(() => { if (shelves.clientWidth !== width) { width = shelves.clientWidth; render(); } });
 (async () => {

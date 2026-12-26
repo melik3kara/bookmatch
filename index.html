@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Kitaplığım</title>
-<meta name="claude:search" content="Türkçe, etkileşimli kişisel kitaplık. Okunan kitaplar kapak fotoğrafı, yazar, puan ve düşüncelerle ince ahşap raflara dizilir; fare yaklaşınca kitap öne gelir, tıklayınca sayfası açılıp düşünceler el yazısıyla belirir. Yıla göre süzülür, puana ya da tarihe göre sıralanır. Krem, eski fotoğraf ve dantel ya da pastel boyalı bahar bahçesi arka planı; kapak rengi seçilebilir. Personal bookshelf, reading log, book tracker.">
+<meta name="claude:search" content="Türkçe, etkileşimli kişisel kitaplık. Okunan kitaplar kapak fotoğrafı, yazar, puan ve düşüncelerle ince ahşap raflara dizilir; fare yaklaşınca kitap öne gelir, tıklayınca sayfası açılıp düşünceler el yazısıyla belirir. Yıla göre süzülür, puana ya da tarihe göre sıralanır. Krem, eski fotoğraf ve dantel ya da pastel boyalı bahar bahçesi arka planı ya da düz renk seçilir. Personal bookshelf, reading log, book tracker.">
 <meta name="description" content="Okuduğun kitapları kendi rafına diz.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f9f0e1">
@@ -15,13 +15,6 @@
   <img src="img/cicek4.webp" alt="">
   <img src="img/cicek2.webp" alt="">
   <img src="img/cicek1.webp" alt="">
-</div>
-<div class="fall" aria-hidden="true">
-  <img src="img/yaprak-sari.webp" alt="">
-  <img src="img/yaprak-kiremit.webp" alt="">
-  <img src="img/yaprak-gul.webp" alt="">
-  <img src="img/yaprak-sari.webp" alt="">
-  <img src="img/yaprak-kiremit.webp" alt="">
 </div>
 <div class="head">
 <header>
@@ -39,13 +32,7 @@
         <option value="dusuk">en düşük puan</option>
       </select>
     </label>
-    <label for="duvar">Duvar
-      <select id="duvar">
-        <option value="krem">krem</option>
-        <option value="anilar">fotoğraf ve dantel</option>
-        <option value="bahce">bahar bahçesi</option>
-      </select>
-    </label>
+    <button id="duvar" aria-expanded="false" aria-controls="panel">Duvarı değiştir</button>
   </div>
 </div>
 <p class="note" id="not" role="status"></p>
@@ -57,6 +44,17 @@
   <button id="yukle">Yedekten yükle</button>
   <input type="file" id="yedek" accept=".json,application/json" hidden>
 </footer>
+
+<dialog id="panel" aria-labelledby="p-baslik">
+  <button class="x" id="p-kapat" aria-label="Vazgeç ve kapat">×</button>
+  <h2 id="p-baslik">Duvarın</h2>
+  <p>Birine dokun, rafının arkasında hemen gör.</p>
+  <div class="walls" id="hazir" role="group" aria-label="Hazır duvarlar"></div>
+  <h3>Düz renk</h3>
+  <div class="plain" id="duz" role="group" aria-label="Düz renkler"></div>
+  <label class="own" for="duz-renk">başka renk <input type="color" id="duz-renk" value="#f3d9d6"></label>
+  <div class="acts"><button id="p-kullan">Bunu kullan</button><button id="p-vazgec">Vazgeç</button></div>
+</dialog>
 
 <dialog id="detay" aria-labelledby="d-ad">
   <div class="spread" id="acik">
