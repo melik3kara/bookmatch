@@ -1,5 +1,5 @@
-// Kişisel kitaplık. Kitaplar IndexedDB'de, yalnızca bu tarayıcıda durur; hiçbir yere gönderilmez.
-{
+'use strict';
+// Kişisel kitaplık. Kitaplar IndexedDB'de durur. Hesap açılırsa hesap.js bir kopyasını buluta yazar.
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
@@ -41,15 +41,40 @@ const store = (mode, fn) => new Promise((ok, no) => {
   t.oncomplete = () => ok(r && r.result); t.onerror = t.onabort = () => no(t.error);
 });
 const markStarted = () => { started = true; try { localStorage.kitaplikBasladi = '1'; } catch {} };
-async function save(list) {
+async function save(list, fromCloud) {
   if (db) await store('readwrite', s => { list.forEach(b => s.put(b)); });
   const ids = new Set(list.map(b => b.id));
   books = books.filter(b => !ids.has(b.id)).concat(list);
   markStarted();
+  if (!fromCloud) cloud.changed([...ids]);
 }
-async function remove(id) {
+async function remove(id, fromCloud) {
   if (db) await store('readwrite', s => { s.delete(id); });
   books = books.filter(b => b.id !== id);
+  if (!fromCloud) cloud.changed([id]);
+}
+// Hesaptan gelen değişiklikler (hesap.js çağırır).
+async function mergeCloud(list, gone) {
+  if (list.length) await save(list, true);
+  for (const id of gone) await remove(id, true);
+  if (list.length || gone.length) render();
+}
+async function emptyShelf() {
+  if (db) await store('readwrite', s => { s.clear(); });
+  books = []; started = false; year = 'hepsi';
+  try { localStorage.removeItem('kitaplikBasladi'); } catch {}
+  render();
+}
+// Dışarıdan gelen (yedek dosyası, hesap) bir kitabı doğrular.
+function cleanBook(b) {
+  const str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '', int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b ? v : 0;
+  if (!b || !str(b.id, 80) || !str(b.title, 150)) return null;
+  return {
+    id: str(b.id, 80), title: str(b.title, 150), author: str(b.author, 100), notes: str(b.notes, 5000),
+    year: int(b.year, 1900, 2100), month: int(b.month, 1, 12), rating: int(b.rating, 1, 5), pages: int(b.pages, 1, 9999), added: Number(b.added) || 0,
+    ...(/^data:image\/(jpeg|png|webp);base64,/.test(b.cover) && { cover: b.cover }),
+    ...(/^(hsl\(\d+ \d+% \d+%\)|#[\da-f]{6})$/.test(b.color) && { color: b.color }),
+  };
 }
 
 /* ---------- görünüm ---------- */
@@ -444,13 +469,7 @@ $('yedek').onchange = async e => {
   const file = e.target.files[0]; if (!file) return;
   let msg;
   try {
-    const str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '', int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b ? v : 0;
-    const list = JSON.parse(await file.text()).filter(b => b && str(b.id, 80) && str(b.title, 150)).map(b => ({
-      id: str(b.id, 80), title: str(b.title, 150), author: str(b.author, 100), notes: str(b.notes, 5000),
-      year: int(b.year, 1900, 2100), month: int(b.month, 1, 12), rating: int(b.rating, 1, 5), pages: int(b.pages, 1, 9999), added: Number(b.added) || 0,
-      ...(/^data:image\/(jpeg|png|webp);base64,/.test(b.cover) && { cover: b.cover }),
-      ...(/^(hsl\(\d+ \d+% \d+%\)|#[\da-f]{6})$/.test(b.color) && { color: b.color }),
-    }));
+    const list = JSON.parse(await file.text()).map(cleanBook).filter(Boolean);
     if (!list.length) throw 0;
     await save(list); render(); msg = `${list.length} kitap yedekten yüklendi.`;
   } catch { msg = 'Bu dosya bir kitaplık yedeği gibi görünmüyor.'; }
@@ -510,9 +529,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && panel.open
 try { wall(localStorage.kitaplikDuvar); } catch { wall(); }
 let width = 0;
 const resize = new ResizeObserver(() => { if (shelves.clientWidth !== width) { width = shelves.clientWidth; render(); } });
-(async () => {
+const ready = (async () => {
   try { started = localStorage.kitaplikBasladi === '1'; } catch {}
   try { db = await openDb(); books = await store('readonly', s => s.getAll()); } catch { db = null; }
   resize.observe(shelves);
 })();
-}

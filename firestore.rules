@@ -1,0 +1,18 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    // Herkes yalnızca kendi kitaplarını görür ve değiştirir.
+    match /users/{uid}/books/{id} {
+      function mine() { return request.auth != null && request.auth.uid == uid; }
+      function short(d, k, n) { return !(k in d) || (d[k] is string && d[k].size() <= n); }
+      function valid(d) {
+        return d.keys().hasOnly(['title', 'author', 'notes', 'year', 'month', 'rating', 'pages', 'added', 'cover', 'color', 'deleted', 'updated'])
+          && d.updated == request.time
+          && short(d, 'title', 150) && short(d, 'author', 100) && short(d, 'notes', 5000)
+          && short(d, 'color', 40) && short(d, 'cover', 900000);
+      }
+      allow read, delete: if mine();
+      allow create, update: if mine() && valid(request.resource.data);
+    }
+  }
+}

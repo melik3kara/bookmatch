@@ -5,6 +5,6 @@ Okuduğun kitapları kapağı, puanı ve düşüncelerinle dizdiğin etkileşiml
 Derleme adımı yok: `index.html`, `style.css` ve `app.js` doğrudan GitHub Pages'te çalışır.
 Yerelde denemek için `python3 -m http.server` çalıştırıp `localhost:8000` adresini aç.
 
-Kitaplar yalnızca tarayıcıda (IndexedDB) saklanır. "Yedek indir" ile dosyaya alınabilir.
+Kitaplar tarayıcıda (IndexedDB) saklanır. Hesap açılırsa bir kopyası Firebase'e yazılır: `hesap.js` başındaki `apiKey` ve `projectId` boşken hesap kapalıdır, veritabanı kuralları `firestore.rules` dosyasındadır. "Yedek indir" ile dosyaya alınabilir.
 
 Çiçek, eski fotoğraf ve dantel görselleri Smithsonian Open Access koleksiyonundan (CC0).

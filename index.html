@@ -37,11 +37,11 @@
     <button id="duvar" aria-expanded="false" aria-controls="panel">Duvarı değiştir</button>
   </div>
 </div>
-<p class="note" id="not" role="status"></p>
+<div class="note"><span id="not" role="status"></span> <button id="hesap" hidden></button></div>
 </div>
 <main id="raflar" aria-label="Raf"></main>
 <footer>
-  <p>Kitapların yalnızca bu tarayıcıda saklanır. Tarayıcı verilerini silersen raf da silinir, arada bir yedek al.<br>Çiçek, fotoğraf ve danteller Smithsonian Open Access arşivinden (CC0).</p>
+  <p><span id="saklama">Kitapların yalnızca bu tarayıcıda saklanır. Tarayıcı verilerini silersen raf da silinir, arada bir yedek al.</span><br>Çiçek, fotoğraf ve danteller Smithsonian Open Access arşivinden (CC0).</p>
   <button id="yedekle">Yedek indir</button>
   <button id="yukle">Yedekten yükle</button>
   <input type="file" id="yedek" accept=".json,application/json" hidden>
@@ -113,6 +113,24 @@
     </div>
   </form>
 </dialog>
+<dialog id="hesap-kutu" class="kucuk" aria-labelledby="h-baslik">
+  <button class="x" data-kapat aria-label="Kapat">×</button>
+  <h2 id="h-baslik"></h2>
+  <form id="h-form" novalidate>
+    <div id="h-ad-kutu"><label for="h-ad">Kullanıcı adı</label>
+    <input id="h-ad" maxlength="30" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
+    <label for="h-sifre">Şifre</label>
+    <div class="sifre"><input id="h-sifre" type="password" maxlength="100"><button type="button" id="h-goster" class="link">göster</button></div>
+    <p id="h-hata" class="hata" role="alert"></p>
+    <button id="h-tamam"></button> <button type="button" id="h-degis" class="link"></button>
+    <p id="h-not"></p>
+  </form>
+  <div id="h-icerde" hidden>
+    <p id="h-durum" role="status"></p>
+    <button id="h-cik">Çıkış yap</button> <button id="h-sil" class="link">Hesabı sil</button>
+  </div>
+</dialog>
 <script src="app.js"></script>
+<script src="hesap.js"></script>
 </body>
 </html>
