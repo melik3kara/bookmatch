@@ -1,7 +1,7 @@
 'use strict';
 /* Hesap ve bulut kaydı (Firebase). CLOUD boşsa site yalnızca tarayıcıda çalışır, hesap düğmesi görünmez.
    Buradaki anahtar gizli değildir: verileri firestore.rules korur. */
-const CLOUD = { apiKey: '', projectId: '', auth: 'https://identitytoolkit.googleapis.com', token: 'https://securetoken.googleapis.com', data: 'https://firestore.googleapis.com' };
+const CLOUD = { apiKey: 'AIzaSyC7khG6P6l8Y4I5pVeJS2aOUgxsXEZfu2A', projectId: 'book-61d67', auth: 'https://identitytoolkit.googleapis.com', token: 'https://securetoken.googleapis.com', data: 'https://firestore.googleapis.com' };
 
 const cloud = (() => {
   if (!CLOUD.apiKey) return { changed() {}, on: false };
