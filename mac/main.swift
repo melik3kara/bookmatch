@@ -134,7 +134,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDelega
             if v === self.shelfView { self.loadShelf() } else if v === self.roomView { v.load(URLRequest(url: site)) }
         }
     }
-    func webViewWebContentProcessDidTerminate(_ v: WKWebView) { v === shelfView ? loadShelf() : v.load(URLRequest(url: site)) }
+    func webViewWebContentProcessDidTerminate(_ v: WKWebView) { if v === shelfView { loadShelf() } else { v.load(URLRequest(url: site)) } }
     func webView(_ v: WKWebView, decidePolicyFor a: WKNavigationAction, decisionHandler done: @escaping (WKNavigationActionPolicy) -> Void) {
         if a.shouldPerformDownload { return done(.download) }
         guard let u = a.request.url, a.targetFrame?.isMainFrame ?? true else { return done(.allow) }
